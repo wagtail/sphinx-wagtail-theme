@@ -2,3 +2,124 @@ img {
   max-width: 100%;
   height: auto;
 }
+
+.image-lightbox-trigger {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: zoom-in;
+  vertical-align: middle;
+
+  img {
+    display: block;
+  }
+
+  &.align-center {
+    display: block;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  &:hover .image-lightbox-icon,
+  &:focus .image-lightbox-icon {
+    opacity: 1;
+    background-color: $primary;
+  }
+}
+
+figure .image-lightbox-trigger {
+  margin-bottom: calc($paragraph-margin-bottom / 2);
+
+  img {
+    margin-bottom: 0;
+  }
+}
+
+.image-lightbox-icon {
+  position: absolute;
+  right: $size-2;
+  bottom: $size-2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: $size-5;
+  height: $size-5;
+  border-radius: $border-radius;
+  background-color: rgba($gray-900, 0.75);
+  color: $white;
+  font-size: 0.75rem;
+  opacity: 0.85;
+  transition:
+    opacity 0.15s ease-in-out,
+    background-color 0.15s ease-in-out;
+  pointer-events: none;
+}
+
+.image-lightbox {
+  max-width: calc(100vw - #{$size-5});
+  max-height: calc(100vh - #{$size-5});
+  padding: 0;
+  border: 0;
+  border-radius: $border-radius;
+  background: transparent;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  &::backdrop {
+    background-color: rgba($black, 0.75);
+  }
+}
+
+.image-lightbox-content {
+  display: flex;
+  flex-direction: column;
+  padding: $size-2;
+  border-radius: $border-radius;
+  background-color: $white;
+  color: $gray-900;
+  box-shadow: 0 0.5rem 2rem rgba($black, 0.4);
+}
+
+.image-lightbox-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: $size-2;
+}
+
+.image-lightbox-figure {
+  text-align: center;
+}
+
+.image-lightbox-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - #{$size-7});
+  max-height: calc(100vh - #{$size-9});
+  margin: 0 auto;
+  object-fit: contain;
+  box-shadow: none;
+}
+
+.image-lightbox-caption {
+  max-width: 70ch;
+  margin: $size-2 auto 0;
+  color: $text-muted;
+  font-size: 0.9rem;
+  text-align: start;
+}
+
+body.theme-dark {
+  .image-lightbox-content {
+    background-color: $darkmode-bg;
+    color: $darkmode-color;
+  }
+
+  .image-lightbox-caption {
+    color: $darkmode-color-darker;
+  }
+}

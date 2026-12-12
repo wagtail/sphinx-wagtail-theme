@@ -56,7 +56,104 @@ function makeTablesResponsive() {
 
 makeTablesResponsive();
 
+// lightbox preview of Images
+function makeImagesLightbox() {
+  const dialog = document.getElementById('image-lightbox');
+  const template = document.querySelector('[data-lightbox-trigger-template]');
+  if (!dialog || !template || typeof dialog.showModal !== 'function') {
+    return;
+  }
+
+  const lightboxImg = dialog.querySelector('.image-lightbox-img');
+  const lightboxCaption = dialog.querySelector('.image-lightbox-caption');
+  const closeButton = dialog.querySelector('.image-lightbox-close');
+  const templateTrigger = template.content.firstElementChild;
+  if (!lightboxImg || !lightboxCaption || !closeButton || !templateTrigger) {
+    return;
+  }
+
+  let activeTrigger = null;
+
+  const closeLightbox = () => {
+    if (dialog.open) {
+      dialog.close();
+    }
+  };
+
+  closeButton.addEventListener('click', closeLightbox);
+
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) {
+      closeLightbox();
+    }
+  });
+
+  dialog.addEventListener('close', () => {
+    lightboxImg.removeAttribute('src');
+    lightboxImg.alt = '';
+    lightboxCaption.textContent = '';
+    lightboxCaption.hidden = true;
+    if (activeTrigger && typeof activeTrigger.focus === 'function') {
+      activeTrigger.focus();
+      activeTrigger = null;
+    }
+  });
+
+  const images = document.querySelectorAll(
+    'main img:not(.toggler):not(.no-lightbox)',
+  );
+
+  images.forEach((img) => {
+    const link = img.closest('a');
+    const isSelfImageLink =
+      link &&
+      link.classList.contains('image-reference') &&
+      link.getAttribute('href') === img.getAttribute('src');
+
+    if (link && !isSelfImageLink) {
+      return;
+    }
+
+    const trigger = templateTrigger.cloneNode(true);
+    const figure = img.closest('figure');
+    const figcaption = figure?.querySelector('figcaption');
+    let captionText = '';
+
+    if (figcaption) {
+      const captionClone = figcaption.cloneNode(true);
+      captionClone.querySelectorAll('.headerlink').forEach((el) => el.remove());
+      captionText = captionClone.textContent.trim();
+    }
+
+    ['align-center', 'align-left', 'align-right'].forEach((cls) => {
+      if (img.classList.contains(cls) || link?.classList.contains(cls)) {
+        trigger.classList.add(cls);
+      }
+    });
+
+    if (isSelfImageLink) {
+      link.parentNode.insertBefore(trigger, link);
+      trigger.prepend(img);
+      link.remove();
+    } else {
+      img.parentNode.insertBefore(trigger, img);
+      trigger.prepend(img);
+    }
+
+    trigger.addEventListener('click', () => {
+      activeTrigger = trigger;
+      lightboxImg.src = img.currentSrc || img.src;
+      lightboxImg.alt = img.alt || '';
+      lightboxCaption.textContent = captionText;
+      lightboxCaption.hidden = !captionText;
+      dialog.showModal();
+    });
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  makeImagesLightbox();
+
   // Wire up light/dark mode button.
   document
     .getElementById('wagtail-theme')

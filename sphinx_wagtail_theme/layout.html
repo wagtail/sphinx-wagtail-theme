@@ -171,6 +171,29 @@
         </div>
     </footer>
 
+    <dialog id="image-lightbox" class="image-lightbox" aria-label="{{ _('Image preview') }}">
+        <div class="image-lightbox-content">
+            <div class="image-lightbox-header">
+                <button type="button" class="btn btn-sm btn-light image-lightbox-close" title="{{ _('Close') }}">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                    <span class="sr-only">{{ _('Close') }}</span>
+                </button>
+            </div>
+            <figure class="image-lightbox-figure mb-0">
+                <img class="image-lightbox-img" alt="" />
+                <figcaption class="image-lightbox-caption" hidden></figcaption>
+            </figure>
+        </div>
+    </dialog>
+    <template data-lightbox-trigger-template>
+        <button type="button" class="image-lightbox-trigger">
+            <span class="image-lightbox-icon" aria-hidden="true">
+                <i class="fas fa-search-plus"></i>
+            </span>
+            <span class="sr-only"> ({{ _('Enlarge image') }})</span>
+        </button>
+    </template>
+
     {%- if not embedded %}
         {#- Sphinx >=1.8.0 has this as an external js file. Sphinx 4.0 includes in in script_files #}
         {%- if sphinx_version_info[0] < 4 %}
