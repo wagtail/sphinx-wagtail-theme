@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 
 -   Fix duplicate banner landmark by replacing inner `<header>` with `<div>` (accessibility)
 -   Fix WCAG AA color contrast on important/seealso/tip admonition titles (#326)
+-   Fix WCAG AA color contrast for inline code inside callouts (#329)
 
 ## [6.6.0] - 2026-06-04
 

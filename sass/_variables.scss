@@ -57,7 +57,7 @@ $darkmode-danger: color.adjust($danger, $lightness: -25%);
 $darkmode-info: color.adjust($info, $lightness: -15%);
 $darkmode-success: color.adjust($success, $lightness: -30%);
 $darkmode-warning: color.adjust($warning, $lightness: -18%);
-$darkmode-code: #fe587c;
+$darkmode-code: color.adjust(#fe587c, $lightness: 3%);
 
 $table-dark-color: $darkmode-color;
 $table-dark-bg: $darkmode-bg;
@@ -66,7 +66,7 @@ $table-dark-bg: $darkmode-bg;
 // Code Colors
 // --------------------------------------------------
 
-$code-color: #d02040;
+$code-color: color.adjust(#d02040, $lightness: -4%);
 $code-color-file: hsl(328, 100%, 50%);
 $code-color-html: hsl(275, 100%, 40%);
 $code-color-js: hsl(128, 100%, 20%);
