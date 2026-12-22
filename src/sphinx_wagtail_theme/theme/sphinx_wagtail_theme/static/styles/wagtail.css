@@ -1,0 +1,97 @@
+/* The parent theme sets colors on html[data-theme='light'] and html[data-theme='dark'],
+ * so :root is not specific enough to override them. */
+html[data-theme='light'] {
+  --wagtail-color-underline: #007d7e;
+  --pst-color-primary: #2e1f5e;
+  --pst-color-primary-text: #fff;
+  --pst-color-primary-bg: #e4e0f3;
+  --pst-color-secondary: #00676a;
+  --pst-color-secondary-text: #fff;
+  --pst-color-secondary-bg: #d9f0ef;
+  --pst-color-accent: #1f7e9a;
+  --pst-color-link-higher-contrast: #2e1f5e;
+  --pst-color-inline-code: #a3195b;
+  --pst-color-table-row-hover-bg: #e4e0f3;
+}
+
+html[data-theme='dark'] {
+  --wagtail-color-underline: #3beccd;
+  --pst-color-primary: #5eead4;
+  --pst-color-primary-text: #120c25;
+  --pst-color-primary-bg: #0b4a4b;
+  --pst-color-secondary: #c4b8f0;
+  --pst-color-secondary-text: #120c25;
+  --pst-color-secondary-bg: #3a2a72;
+  --pst-color-accent: #3beccd;
+  --pst-color-link-higher-contrast: #5eead4;
+  --pst-color-inline-code: #ff9db0;
+  --pst-color-background: #120c25;
+  --pst-color-on-background: #1c1338;
+  --pst-color-surface: #241a47;
+  --pst-color-border: #5b4d8c;
+  --pst-color-table-row-hover-bg: #3a2a72;
+}
+
+/* The header has the same colors in both modes. Changing the variables, instead of the
+ * properties, also applies them to everything inside, such as the menus. */
+html[data-theme] .bd-header {
+  --pst-color-on-background: #2e1f5e;
+  --pst-color-background: #2e1f5e;
+  --pst-color-surface: #43317f;
+  --pst-color-text-base: #fff;
+  --pst-color-text-muted: #e4e0f3;
+  --pst-color-border: #a596d6;
+  --pst-color-primary: #5eead4;
+  --pst-color-primary-text: #120c25;
+  --pst-color-secondary: #3beccd;
+  --pst-color-secondary-text: #120c25;
+  --pst-color-link: #fff;
+  --pst-color-link-hover: #3beccd;
+  --pst-color-accent: #3beccd;
+
+  color: var(--pst-color-text-base);
+}
+
+.bd-article a:not(.headerlink, .sd-btn, .sd-stretched-link) {
+  text-decoration-color: var(--wagtail-color-underline);
+}
+
+.wagtail-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.wagtail-theme-credits {
+  margin: 0;
+}
+
+/* Let long project names wrap, instead of making the page wider than small screens. */
+@media (max-width: 599.98px) {
+  .bd-header .navbar-header-items__start,
+  .bd-header .navbar-header-items__start .navbar-item,
+  .bd-header .navbar-brand {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .bd-header .logo__title {
+    font-size: 1rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+
+/* The parent theme hides everything but the icon on small screens. Keep the button's
+ * accessible name. */
+.search-button-field > .visually-hidden {
+  display: block;
+}
+
+/* The parent theme's color for these buttons is meant for its light header. */
+.bd-header button.sidebar-toggle {
+  color: var(--pst-color-text-base);
+}

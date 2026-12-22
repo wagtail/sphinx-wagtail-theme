@@ -1,0 +1,7 @@
+{# Based on the parent theme's template, see tests/test_overrides.py. The accessible name comes from the visually hidden text, as the visible label is not shown on small screens. It does not include the keyboard shortcut: https://github.com/pydata/pydata-sphinx-theme/issues/2615 #}
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="{{ _('Search') }}" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="visually-hidden">{{ _('Search') }}</span>
+ <span class="search-button__default-text" aria-hidden="true">{{ _('Search') }}</span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>

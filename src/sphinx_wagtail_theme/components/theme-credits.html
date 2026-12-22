@@ -1,0 +1,7 @@
+{%- if show_sphinx %}
+<p class="wagtail-theme-credits">
+  {% trans theme_version=wagtail_theme_version|e, sphinx_version=sphinx_version|e -%}
+  Created using <a href="https://github.com/wagtail/sphinx-wagtail-theme">Sphinx Wagtail Theme {{ theme_version }}</a> and <a href="https://www.sphinx-doc.org/">Sphinx {{ sphinx_version }}</a>.
+  {%- endtrans %}
+</p>
+{%- endif %}

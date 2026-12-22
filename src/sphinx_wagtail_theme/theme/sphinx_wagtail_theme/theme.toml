@@ -1,0 +1,27 @@
+[theme]
+inherit = "pydata_sphinx_theme"
+stylesheets = ["styles/wagtail.css"]
+sidebars = ["sidebar-collapse.html", "globaltoc.html"]
+
+[options]
+# Options specific to this theme. See docs/customizing.rst.
+project_name = ""
+logo = "img/wagtail-logo-circle.svg"
+logo_alt = ""
+logo_url = ""
+header_links = ""
+footer_links = "Features|https://wagtail.org/features/, About Wagtail|https://wagtail.org/about-wagtail/, Services|https://wagtail.org/services/, Blog|https://wagtail.org/blog/, Packages|https://wagtail.org/packages/, Developers|https://wagtail.org/developers/"
+github_url = ""
+
+# Accepted so that existing configurations build without warnings, but unused:
+# the size of the logo is controlled by the height of the header.
+logo_height = ""
+logo_width = ""
+
+# Different defaults for options of the parent theme.
+navigation_depth = "5"
+show_toc_level = "2"
+navbar_center = "header-links"
+footer_start = "footer-links, copyright, last-updated"
+footer_end = "theme-credits"
+templates_skip_empty_check = "globaltoc.html, sidebar-nav-bs.html, navbar-nav.html"

@@ -1,0 +1,10 @@
+{# Links from the `footer_links` option. #}
+{%- if wagtail_footer_links %}
+<nav aria-label="{{ _('Footer') }}">
+  <ul class="wagtail-footer-links">
+    {%- for link in wagtail_footer_links %}
+    <li><a href="{{ link.url|e }}">{{ link.text|e }}</a></li>
+    {%- endfor %}
+  </ul>
+</nav>
+{%- endif %}
