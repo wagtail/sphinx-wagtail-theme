@@ -41,3 +41,7 @@ def update_page_context(context):
         )
 
     context["generate_main_menu"] = generate_main_menu
+
+    # The parent hides the collapse button on pages outside of a top-level section.
+    if "globaltoc.html" in (context.get("sidebars") or []):
+        context["suppress_sidebar_toctree"] = lambda **kwargs: False
