@@ -72,6 +72,25 @@ nav.bd-links ul ul {
   padding-inline-start: 0;
 }
 
+.page-toc .nav-link {
+  overflow-wrap: break-word;
+}
+
+.page-toc .nav-link .pre {
+  white-space: normal;
+}
+
+/* Use the empty margins of wide screens for the page contents. */
+@media (min-width: 1600px) {
+  html {
+    --pst-sidebar-secondary: 22rem;
+  }
+
+  .bd-page-width {
+    max-width: 95rem;
+  }
+}
+
 .wagtail-footer-links {
   display: flex;
   flex-wrap: wrap;
