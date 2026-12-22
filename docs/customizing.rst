@@ -2,7 +2,10 @@ Customizing
 ===========
 
 The following code snippets can be set in ``conf.py`` to customize the
-appearance of your docs.
+appearance of your docs. You can also use the options of the
+`PyData Sphinx Theme <https://pydata-sphinx-theme.readthedocs.io/en/stable/user_guide/>`_,
+which this theme is based on. For example, its
+`announcement banner <https://pydata-sphinx-theme.readthedocs.io/en/stable/user_guide/announcements.html>`_.
 
 Project Name & Logo
 -------------------
@@ -19,17 +22,18 @@ for the theme.
    html_theme_options = dict(
        project_name = "My Project",
        logo = "img/wagtail-logo-circle.svg",
-       logo_alt = "Wagtail",
-       logo_height = 59,
        logo_url = "/",
-       logo_width = 45,
    )
+
+The path of the logo is relative to the ``_static`` folder. Its size follows from the height
+of the header. If you set ``project_name``, the logo is decorative, so it does not need
+alternative text. Otherwise, use ``logo_alt``.
 
 GitHub Link
 -----------
 
-The GitHub link is used for generating an "Edit on GitHub" button on each page.
-As such it should point to your docs folder in your default branch.
+The GitHub link is used for generating an "Edit on GitHub" link on each page, and a link
+to the repository in the header. It should point to your docs folder in your default branch.
 
 .. code-block:: python
 
@@ -92,8 +96,8 @@ This built-in Sphinx feature will toggle on or off the "Created using Sphinx Wag
 Custom Fonts & CSS
 ------------------
 
-The theme ships with Adobe's Source Sans and Source Code Pro fonts.
-You can change these, or any other style of the docs, with a custom CSS file.
+The theme uses the fonts of the visitor's system. You can change these, or any other style
+of the docs, with a custom CSS file.
 
 Enable custom static files in ``conf.py``:
 
@@ -117,14 +121,12 @@ relevant rules:
       provide your own `@font-face` code. */
    @import url("https://fonts.googleapis.com/css2?family=Roboto");
 
-   /* Main font used throughout the docs. */
-   body {
-     font-family: "Roboto", sans-serif;
-   }
+   html {
+     /* Main font used throughout the docs. */
+     --pst-font-family-base: "Roboto", sans-serif;
 
-   /* Code snippets. */
-   pre, code, kbd, samp {
-     font-family: "Courier New", monospace;
+     /* Code snippets. */
+     --pst-font-family-monospace: "Courier New", monospace;
    }
 
 Customize the Sidebar
@@ -141,9 +143,9 @@ the table of contents tree:
 
    # Custom sidebar templates, must be a dictionary that maps document names
    # to template names. "**" will apply the templates to all pages.
-   # The theme default is just searchbox and globaltoc.
+   # The theme default is just sidebar-collapse and globaltoc.
    html_sidebars = {"**": [
-       "searchbox.html",
+       "sidebar-collapse.html",
        "globaltoc.html",
        "custom.html",    # Your template here
    ]}

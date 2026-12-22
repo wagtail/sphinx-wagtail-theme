@@ -25,5 +25,6 @@ quotes
 rst-page
 tables
 tables-of-content
+tabs-and-cards
 version-changes
 ```

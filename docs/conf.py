@@ -1,18 +1,20 @@
-import os
 import sys
+from pathlib import Path
 
 import sphinx_wagtail_theme
 
-sys.path.insert(0, os.path.abspath(".."))
+# For the module used in examples/autodoc.md
+sys.path.insert(0, str(Path(__file__).parent / "_ext"))
 
 extensions = [
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "sphinx_wagtail_theme",
     "myst_parser",
+    "sphinx_design",
     "sphinx_llms_txt",
 ]
-templates_path = ["_templates"]
+myst_enable_extensions = ["colon_fence"]
 source_suffix = {
     ".rst": "restructuredtext",
     ".txt": "markdown",
@@ -27,13 +29,19 @@ version = sphinx_wagtail_theme.__version__
 # The full version, including alpha/beta/rc tags.
 release = sphinx_wagtail_theme.__version__
 language = "en"
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "requirements.txt"]
+# The EPUB builder does not recognise .ico files.
+suppress_warnings = ["epub.unknown_project_files"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 # If true, `todo` and `todoList` produce output, else they produce nothing.
 todo_include_todos = False
 today_fmt = "%Y-%m-%d %H:%M"
 
 # -- Options for HTML output -------------------------------------------
 html_theme = "sphinx_wagtail_theme"
+html_theme_options = {
+    "project_name": "Sphinx Wagtail Theme",
+    "github_url": "https://github.com/wagtail/sphinx-wagtail-theme/blob/main/docs/",
+}
 html_show_sphinx = True
 html_static_path = []
 html_favicon = "favicon.ico"

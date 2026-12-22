@@ -6,150 +6,55 @@
 Development
 ===========
 
+You need Git and Python 3.11 or later. We strongly recommend a `virtual environment`_.
+There is no build step for the CSS and JavaScript, so you do not need Node.js.
 
-For local development you need a system with Node v22.x, Python3, and Git.
-It is strongly recommended to use a Python virtual environment (`venv`_) and
-you use `fnm <https://github.com/Schniz/fnm>`_ to manage your Node versions.
-The build process derives the version from repository data, so it's necessary
-to clone the repository and not just download a single snapshot.
-
-Mac or Linux
-============
-
-These steps require having ``make`` installed. If the first command below
-produces an error, you can follow the steps below in the Windows section.
-
-Start with ``make``
+.. _virtual environment: https://docs.python.org/3/library/venv.html
 
 .. code-block:: shell
 
-   # show all available tasks
-   make
+   make install   # Install the theme and everything needed to work on it
+   make serve     # Serve these docs at http://localhost:8000, and rebuild on changes
+   make test      # Run all tests
+   make lint      # Check the code style
 
-Install requirements and fulfill Python and Node demands (repeatable)
+On systems without ``make``, such as Windows, run the commands from the ``Makefile`` directly.
 
-.. code-block:: text
+If you worked on a version before 7.0 in the same folder, remove the leftover
+``sphinx_wagtail_theme`` and ``sphinx_wagtail_theme.egg-info`` folders from the root of
+the repository. Otherwise, the installation fails, or Python finds the outdated files.
 
-   make install
+How the theme works
+===================
 
-When doing frontend development compile your changes at any time
+This is a child theme of the `PyData Sphinx Theme`_. We only keep what is different, so
+that we benefit from the maintenance of the parent theme. To make a change, use the first
+of these that works:
 
-.. code-block:: text
+1. An option in ``theme.toml``, or CSS in ``wagtail.css``. Prefer setting the parent's
+   `CSS variables`_ over overriding its rules.
+2. A template in ``components``, placed with one of the parent's options, such as
+   ``footer_start``.
+3. A replacement of one of the parent's templates. Add it to ``tests/test_overrides.py``,
+   which fails when the original changes.
+4. Python code that changes the page context, or JavaScript in ``wagtail.js``.
+5. A contribution to the parent theme. Please report accessibility issues there, even if we
+   also fix them here.
 
-   make frontend
+.. _PyData Sphinx Theme: https://pydata-sphinx-theme.readthedocs.io/
+.. _CSS variables: https://pydata-sphinx-theme.readthedocs.io/en/stable/user_guide/styling.html
 
-Don't forget to update the docs. Render the documentation
+Upgrading the parent theme
+==========================
 
-.. code-block:: text
+Releases of the parent theme can change what we build on, so ``pyproject.toml`` limits it
+to one minor version. A scheduled workflow runs our tests with its pre-releases. To upgrade,
+raise the limit, run the tests, and compare the screenshots from the ``browser`` job in CI
+with those of the main branch.
 
-   make docs
-
-Serve build docs locally
-
-.. code-block:: text
-
-   make serve
-
-Check the Python code and CSS/JS against the styleguide.
-
-.. code-block:: shell
-
-   make lint
-
-Run Python unit tests
-
-.. code-block:: text
-
-   make test
-
-
-To find out whether the created wheel package passes the `twine check` test and
-can be uploaded to PyPi run
-
-.. code-block:: text
-
-   make build test
-
-
-.. _venv: https://docs.python.org/3/library/venv.html
-
-
-Windows, or systems without ``make`` installed
-==============================================
-
-Windows does not have ``make`` therefore we must run the commands directly
-rather than using the shortcuts in the Makefile. Assume the commands below are
-all run in PowerShell. These instructions will also work on Mac or Linux without
-make installed as well.
-
-First, be sure to install Python, and Node.
-`fnm <https://github.com/Schniz/fnm>`_ is really useful for
-managing multiple versions of Node on Windows.
-
-Make a Python virtual environment. Let's make it in a folder called ``.venv``
-which will be ignored by git.
-
-.. code-block:: shell
-
-   # Create the venv
-   python -m venv ./.venv/
-
-   # Activate it (PowerShell)
-   ./.venv/Scripts/Activate.ps1
-
-   # Install dependencies
-   pip install -r requirements-dev.txt
-
-Install the the NPM dependencies:
-
-.. code-block:: text
-
-   npm install
-
-Now, build the frontend (this compiles the CSS and JavaScript). Re-run this
-whenever you edit ``.scss`` or ``.js`` files.
-
-.. code-block:: text
-
-   npm run frontend
-
-To test out the sphinx theme, build the project's own documentation using the
-theme! The command below tells Sphinx to build the ``./docs/`` folder as HTML,
-and put the output HTML files in ``./docs/_build/``.
-
-.. code-block:: text
-
-   sphinx-build -M html ./docs/ ./docs/_build/
-
-If you see any red errors in the console, that would most likely be related to
-a syntax error in a ``.rst`` or ``.md`` file in the ``./docs/`` folder.
-
-To browse the docs you just built, fire up a simple web server using Python:
-
-.. code-block:: text
-
-   python -m http.server -d ./docs/_build/html/
-
-Now go to http://localhost:8000/ in your browser.
-
-If you make any changes to the Python code, you'll want to run the linters to
-check for errors:
-
-.. code-block:: text
-
-   flake8 .
-
-
-Example Pages
+Example pages
 =============
 
-When working on the theme it is often going to be helpful to know the impact of your changes.
-The :doc:`examples section <examples/index>` should be helpful for this.
-
-When you are adding new elements or styles that are not part of the examples, please make sure to add them.
-
-
-Javascript package management
-=============================
-
-Use ``npm`` for package management.
+The :doc:`examples section <examples/index>` shows how the theme renders different elements.
+When you style an element that is not part of the examples, please add it. The tests check
+the accessibility of all example pages.

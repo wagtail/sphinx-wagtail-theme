@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+This is a rewrite of the theme, based on the [PyData Sphinx Theme](https://pydata-sphinx-theme.readthedocs.io/). See the [upgrade guide](https://sphinx-wagtail-theme.readthedocs.io/en/latest/upgrading.html).
+
+### Added
+
+-   Show up to five levels of pages in the main menu
+-   Highlight the current section in the page contents
+-   Add a link to the GitHub repository in the header (#316)
+-   Support tabs and cards from sphinx-design
+-   Support all options of the PyData Sphinx Theme
+
+### Changed
+
+-   Limit the width of the content (#318)
+-   Use Bootstrap 5 instead of Bootstrap 4 (#254)
+-   Package the theme with `pyproject.toml` and Flit, without a Node.js build step (#134)
+
+### Removed
+
+-   Drop support for Python < 3.11 and Sphinx < 8.2
+
 ### Fixed
 
 -   Fix duplicate banner landmark by replacing inner `<header>` with `<div>` (accessibility)
