@@ -32,6 +32,11 @@ html[data-theme='dark'] {
   --pst-color-table-row-hover-bg: #3a2a72;
 }
 
+/* Avoid a layout shift between short and long pages. */
+html {
+  scrollbar-gutter: stable;
+}
+
 /* The header has the same colors in both modes. Changing the variables, instead of the
  * properties, also applies them to everything inside, such as the menus. */
 html[data-theme] .bd-header {
