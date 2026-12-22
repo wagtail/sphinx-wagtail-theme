@@ -1,4 +1,0 @@
-sphinx
-sphinx-intl
-myst_parser
-sphinx-llms-txt
