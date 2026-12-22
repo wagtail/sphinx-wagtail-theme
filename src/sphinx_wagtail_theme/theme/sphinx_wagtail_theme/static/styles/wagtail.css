@@ -61,6 +61,17 @@ html[data-theme] .bd-header {
   text-decoration-color: var(--wagtail-color-underline);
 }
 
+/* A shadow, unlike a border, sits under the marker of the current item. */
+nav.bd-links ul ul,
+.page-toc .section-nav ul {
+  box-shadow: inset 1px 0 var(--pst-color-border);
+}
+
+nav.bd-links ul ul {
+  margin-inline-start: 1rem;
+  padding-inline-start: 0;
+}
+
 .wagtail-footer-links {
   display: flex;
   flex-wrap: wrap;
