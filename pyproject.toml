@@ -59,9 +59,7 @@ test = [
     { include-group = "docs" },
 ]
 lint = ["ruff"]
-build = ["build", "twine"]
 dev = [
-    { include-group = "build" },
     { include-group = "docs" },
     { include-group = "lint" },
     { include-group = "test" },

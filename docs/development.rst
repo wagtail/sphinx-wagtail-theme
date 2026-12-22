@@ -6,19 +6,21 @@
 Development
 ===========
 
-You need Git and Python 3.11 or later. We strongly recommend a `virtual environment`_.
-There is no build step for the CSS and JavaScript, so you do not need Node.js.
+You need Git, uv_, and just_. There is no build step for the CSS and JavaScript, so you do
+not need Node.js.
 
-.. _virtual environment: https://docs.python.org/3/library/venv.html
+.. _uv: https://docs.astral.sh/uv/
+.. _just: https://just.systems/
 
 .. code-block:: shell
 
-   make install   # Install the theme and everything needed to work on it
-   make serve     # Serve these docs at http://localhost:8000, and rebuild on changes
-   make test      # Run all tests
-   make lint      # Check the code style
+   just install   # Install the theme and everything needed to work on it
+   just serve     # Serve these docs at http://localhost:8000, and rebuild on changes
+   just test      # Run all tests
+   just lint      # Check the code style
 
-On systems without ``make``, such as Windows, run the commands from the ``Makefile`` directly.
+Run ``just`` to list all commands. If you do not have just, run the commands from the
+``Justfile`` directly.
 
 If you worked on a version before 7.0 in the same folder, remove the leftover
 ``sphinx_wagtail_theme`` and ``sphinx_wagtail_theme.egg-info`` folders from the root of
