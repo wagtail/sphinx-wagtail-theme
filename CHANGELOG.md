@@ -9,6 +9,7 @@ This is a rewrite of the theme, based on the [PyData Sphinx Theme](https://pydat
 ### Added
 
 -   Show up to five levels of pages in the main menu
+-   Remember the state of the sidebar and its menu between pages
 -   Highlight the current section in the page contents
 -   Add a link to the GitHub repository in the header (#316)
 -   Support tabs and cards from sphinx-design

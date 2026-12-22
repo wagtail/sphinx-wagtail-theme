@@ -103,6 +103,28 @@ def test_main_menu_with_keyboard(open_page):
     page.wait_for_url(f"**/{NESTED_PAGE}.html")
 
 
+def test_sidebar_state_persists(open_page):
+    page = open_page()
+    menu = page.get_by_role("navigation", name="Main menu")
+    menu.get_by_label("Subpages of Examples", exact=True).focus()
+    page.keyboard.press("Enter")
+    menu.get_by_role("link", name="Usage", exact=True).click()
+    page.wait_for_url("**/usage.html")
+    expect(menu.get_by_role("link", name="Quotes")).to_be_visible()
+
+    button = page.locator("#pst-collapse-sidebar-button")
+    button.click()
+    expect(button).to_have_attribute("aria-expanded", "false")
+    page.reload()
+    expect(button).to_have_attribute("aria-expanded", "false")
+    expect(menu).to_be_hidden()
+    assert_accessible(page)
+    button.click()
+    expect(menu).to_be_visible()
+    page.reload()
+    expect(menu).to_be_visible()
+
+
 def test_main_menu_shows_current_page(open_page):
     page = open_page(NESTED_PAGE)
     current = page.get_by_role("navigation", name="Main menu").locator(

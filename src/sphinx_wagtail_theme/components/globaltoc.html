@@ -1,4 +1,29 @@
 {# The page tree of the whole site, in the primary sidebar. #}
+{# These scripts are inline to restore the state before the browser shows the sidebar. #}
+<script data-cfasync="false">
+  (() => {
+    const sidebar = document.getElementById('pst-primary-sidebar');
+    const button = document.getElementById('pst-collapse-sidebar-button');
+    if (!sidebar || !button) return;
+
+    button.addEventListener('click', () => {
+      // Wait for the parent theme's listener.
+      setTimeout(() => {
+        const isCollapsed = sidebar.classList.contains('pst-squeeze');
+        localStorage.setItem('sphinx-wagtail:sidebar-collapsed', isCollapsed);
+      });
+    });
+
+    const isWide = window.matchMedia('(min-width: 960px)').matches;
+    if (!isWide || localStorage.getItem('sphinx-wagtail:sidebar-collapsed') !== 'true') return;
+    // Like the parent theme, keep the width of the contents while the sidebar expands.
+    const items = sidebar.querySelector('.sidebar-primary-items__start');
+    items.style.width = `${items.getBoundingClientRect().width}px`;
+    sidebar.classList.add('pst-squeeze');
+    button.setAttribute('aria-expanded', 'false');
+    sidebar.getAnimations({ subtree: true }).forEach((animation) => animation.finish());
+  })();
+</script>
 <nav class="bd-docs-nav bd-links" aria-label="{{ _('Main menu') }}">
   <div class="bd-toc-item navbar-nav">
     {{- generate_main_menu(
@@ -10,3 +35,29 @@
     ) -}}
   </div>
 </nav>
+<script data-cfasync="false">
+  (() => {
+    const key = 'sphinx-wagtail:menu-state';
+    const state = JSON.parse(sessionStorage.getItem(key) || '{}');
+    const items = [...document.querySelectorAll('.bd-docs-nav li > a + details')].map(
+      (details) => {
+        const path = details.previousElementSibling.pathname;
+        return { details, path: path.replace(/index\.html$/, '') };
+      },
+    );
+
+    items.forEach(({ details, path }) => {
+      // Always show where the current page is.
+      if (path in state && !details.parentElement.classList.contains('current')) {
+        details.open = state[path];
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      items.forEach(({ details, path }) => {
+        state[path] = details.open;
+      });
+      sessionStorage.setItem(key, JSON.stringify(state));
+    });
+  })();
+</script>
