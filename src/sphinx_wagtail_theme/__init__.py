@@ -17,6 +17,9 @@ PACKAGE_DIR = Path(__file__).parent.resolve()
 THEME_NAME = "sphinx_wagtail_theme"
 THEME_DIR = PACKAGE_DIR / "theme" / THEME_NAME
 
+# Read the Docs only sends the event that wagtail.js listens to if this tag is present.
+READTHEDOCS_META_TAG = '<meta name="readthedocs-addons-api-version" content="1" />'
+
 
 def get_html_theme_path():
     """Return a path for ``html_theme_path``, for backwards compatibility.
@@ -50,6 +53,8 @@ def add_page_context(app, pagename, templatename, context, doctree):
 
 def update_page_context(app, pagename, templatename, context, doctree):
     if uses_this_theme(app):
+        # Not in a template block, as projects may override those without `super()`.
+        context["metatags"] = context.get("metatags", "") + READTHEDOCS_META_TAG
         options.update_page_context(context)
         navigation.update_page_context(context)
 

@@ -32,6 +32,7 @@ def test_ways_to_load_the_theme(make_site, setup):
     assert soup.select_one(".editthispage a")["href"] == GITHUB_URL + "index.rst"
     assert soup.select_one('link[href*="styles/wagtail.css"]')
     assert soup.select_one('script[src*="scripts/wagtail.js"]')
+    assert soup.select_one('head meta[name="readthedocs-addons-api-version"]')
 
 
 def test_defaults(make_site):
