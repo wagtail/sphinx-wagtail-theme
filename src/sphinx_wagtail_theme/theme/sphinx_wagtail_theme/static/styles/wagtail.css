@@ -75,6 +75,11 @@ nav.bd-links ul ul {
   padding-inline-start: 0;
 }
 
+/* Bootstrap wraps these into columns when they are long. */
+.page-toc .section-nav {
+  flex-wrap: nowrap;
+}
+
 .page-toc .nav-link {
   overflow-wrap: break-word;
 }
