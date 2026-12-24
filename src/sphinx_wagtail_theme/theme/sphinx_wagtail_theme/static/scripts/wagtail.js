@@ -31,3 +31,98 @@ const interceptSearch = (isSearch) => (event) => {
 // parent's, instead of waiting for the event from Read the Docs.
 window.addEventListener('click', interceptSearch(isSearchButton), true);
 window.addEventListener('keydown', interceptSearch(isSearchShortcut), true);
+
+/**
+ * Filter the pages in the main menu by title.
+ */
+const initMenuFilter = (menu) => {
+  const input = menu.querySelector('.wagtail-menu-filter input');
+  const status = menu.querySelector('.wagtail-menu-filter [role="status"]');
+  const highlight = window.Highlight && new Highlight();
+  if (highlight) CSS.highlights.set('wagtail-menu-filter', highlight);
+
+  // Children first, so that parents can check whether any of them are visible.
+  const items = [...menu.querySelectorAll('li')].reverse().map((item) => ({
+    item,
+    link: item.querySelector(':scope > a'),
+    details: item.querySelector(':scope > details'),
+  }));
+  let isFiltering = false;
+  let scrollTop = 0;
+
+  const addHighlights = (link, query) => {
+    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const start = node.data.toLowerCase().indexOf(query);
+      if (start === -1 || start + query.length > node.length) continue;
+      const range = new Range();
+      range.setStart(node, start);
+      range.setEnd(node, start + query.length);
+      highlight.add(range);
+    }
+  };
+
+  const update = () => {
+    const query = input.value.trim().toLowerCase();
+    // The parent theme moves the menu to a dialog on small screens.
+    const scroller = menu.closest('.bd-sidebar-primary, dialog');
+    const wasFiltering = isFiltering;
+    isFiltering = Boolean(query);
+    if (isFiltering && !wasFiltering) scrollTop = scroller?.scrollTop;
+    highlight?.clear();
+
+    let count = 0;
+    items.forEach(({ item, link, details }) => {
+      const isMatch = isFiltering && link.textContent.toLowerCase().includes(query);
+      if (isMatch) {
+        count += 1;
+        if (highlight) addHighlights(link, query);
+      }
+      const hasMatch = Boolean(isFiltering && details?.querySelector('li:not([hidden])'));
+      item.hidden = isFiltering && !isMatch && !hasMatch;
+      if (!details) return;
+      if (isFiltering) {
+        details.dataset.open ??= details.open;
+        details.open = hasMatch;
+      } else if (wasFiltering) {
+        details.open = details.dataset.open === 'true';
+        delete details.dataset.open;
+      }
+      details.hidden = isFiltering && !hasMatch;
+    });
+
+    status.classList.toggle('visually-hidden', count > 0);
+    status.textContent = '';
+    if (isFiltering) {
+      status.textContent = count ? `${input.placeholder}: ${count}` : status.dataset.empty;
+    }
+    if (scroller && isFiltering !== wasFiltering) {
+      scroller.scrollTop = isFiltering ? 0 : scrollTop;
+    }
+  };
+
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !input.value) return;
+    // Clear the filter instead of closing the dialog.
+    event.preventDefault();
+    event.stopPropagation();
+    input.value = '';
+    update();
+  });
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== '/' || !(event.ctrlKey || event.metaKey)) return;
+      if (!input.checkVisibility({ visibilityProperty: true })) return;
+      if (document.querySelector('#pst-search-dialog[open]')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      input.select();
+    },
+    true,
+  );
+};
+
+document.querySelectorAll('.bd-docs-nav:has(.wagtail-menu-filter)').forEach(initMenuFilter);

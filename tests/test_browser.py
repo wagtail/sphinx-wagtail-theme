@@ -130,6 +130,61 @@ def test_sidebar_state_persists(open_page):
     expect(menu).to_be_visible()
 
 
+@pytest.mark.parametrize("mode", ["light", "dark"])
+def test_main_menu_filter(open_page, mode):
+    page = open_page(mode=mode)
+    menu = page.get_by_role("navigation", name="Main menu")
+    examples = menu.locator("details:has(> summary[aria-label='Subpages of Examples'])")
+    field = menu.get_by_role("searchbox", name="Filter pages")
+    position = field.bounding_box()["x"]
+    page.keyboard.press("ControlOrMeta+/")
+    expect(field).to_be_focused()
+    assert field.bounding_box()["x"] == position
+
+    page.keyboard.type("GRANDCHILD")
+    expect(menu.get_by_role("link")).to_have_text(
+        ["Examples", "Nesting", "Child", "Grandchild", "Great-grandchild"]
+    )
+    expect(menu.get_by_role("status")).to_have_text("Filter pages: 2")
+    assert_accessible(page)
+
+    page.keyboard.type("?")
+    expect(menu.get_by_role("link")).to_have_count(0)
+    expect(menu.get_by_role("status")).to_have_text("No matching pages")
+    assert_accessible(page)
+
+    page.keyboard.press("Escape")
+    expect(field).to_have_value("")
+    expect(menu.get_by_role("link", name="Usage", exact=True)).to_be_visible()
+    assert not examples.evaluate("(details) => details.open")
+
+
+def test_main_menu_filter_does_not_change_saved_state(open_page):
+    page = open_page()
+    menu = page.get_by_role("navigation", name="Main menu")
+    field = menu.get_by_role("searchbox", name="Filter pages")
+    field.fill("quotes")
+    expect(menu.get_by_role("link", name="Quotes")).to_be_visible()
+    page.reload()
+    expect(field).to_have_value("")
+    expect(menu.get_by_role("link", name="Examples", exact=True)).to_be_visible()
+    expect(menu.get_by_role("link", name="Quotes")).to_be_hidden()
+
+
+def test_main_menu_filter_on_mobile(open_page):
+    page = open_page(viewport="mobile")
+    page.get_by_role("button", name="Site navigation").click()
+    dialog = page.get_by_role("dialog")
+    field = dialog.get_by_role("searchbox", name="Filter pages")
+    field.fill("quotes")
+    expect(dialog.get_by_role("link", name="Quotes")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(field).to_be_visible()
+    expect(field).to_have_value("")
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+
+
 def test_main_menu_hover_distinguishes_link_and_toggle(open_page):
     page = open_page()
     menu = page.get_by_role("navigation", name="Main menu")

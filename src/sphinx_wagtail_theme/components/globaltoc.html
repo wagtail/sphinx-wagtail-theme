@@ -25,6 +25,14 @@
   })();
 </script>
 <nav class="bd-docs-nav bd-links" aria-label="{{ _('Main menu') }}">
+  <div class="wagtail-menu-filter pst-js-only">
+    <label class="bd-search d-flex align-items-center">
+      <i class="fa-solid fa-filter"></i>
+      <input type="search" class="form-control" autocomplete="off" placeholder="{{ _('Filter pages') }}" aria-label="{{ _('Filter pages') }}" aria-keyshortcuts="Control+/ Meta+/">
+      <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">/</kbd></span>
+    </label>
+    <p role="status" data-empty="{{ _('No matching pages') }}"></p>
+  </div>
   <div class="bd-toc-item navbar-nav">
     {{- generate_main_menu(
       show_nav_level=theme_show_nav_level | int,
@@ -55,7 +63,8 @@
 
     window.addEventListener('pagehide', () => {
       items.forEach(({ details, path }) => {
-        state[path] = details.open;
+        // The filter opens items temporarily, and keeps their state here.
+        state[path] = JSON.parse(details.dataset.open ?? details.open);
       });
       sessionStorage.setItem(key, JSON.stringify(state));
     });
