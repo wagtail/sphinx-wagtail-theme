@@ -15,6 +15,7 @@ This is a rewrite of the theme, based on the [PyData Sphinx Theme](https://pydat
 -   Add a link to the GitHub repository in the header (#316)
 -   Add a link to report an issue with a page
 -   Add a menu to copy or view the Markdown version of a page, for projects that generate it
+-   Add `github_linkcode_resolve()` to link documented Python objects to their source code on GitHub
 -   Support columns of links in the footer
 -   Support tabs and cards from sphinx-design
 -   Support all options of the PyData Sphinx Theme

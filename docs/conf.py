@@ -2,18 +2,24 @@ import sys
 from pathlib import Path
 
 import sphinx_wagtail_theme
+from sphinx_wagtail_theme.linkcode import github_linkcode_resolve
 
 # For the module used in examples/autodoc.md
 sys.path.insert(0, str(Path(__file__).parent / "_ext"))
 
 extensions = [
     "sphinx.ext.autodoc",
-    "sphinx.ext.viewcode",
+    "sphinx.ext.linkcode",
     "sphinx_wagtail_theme",
     "myst_parser",
     "sphinx_design",
     "sphinx_llm.txt",
 ]
+linkcode_resolve = github_linkcode_resolve(
+    "https://github.com/wagtail/sphinx-wagtail-theme",
+    packages=["page_demo"],
+    source_dir="docs/_ext",
+)
 myst_enable_extensions = ["colon_fence"]
 # Content that sphinx-markdown-builder does not support, such as tabs and cards.
 llms_txt_suppress_unknown_node_warnings = True

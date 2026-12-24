@@ -656,6 +656,11 @@ pre {
   text-decoration: none;
 }
 
+/* Contain the floating link to the source code when it wraps. */
+dt:has(> a > .viewcode-link) {
+  display: flow-root;
+}
+
 /* Footer */
 .bd-footer {
   --pst-color-text-base: #fff;

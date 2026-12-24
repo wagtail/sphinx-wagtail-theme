@@ -70,6 +70,39 @@ this also adds a link to the source of the page:
        ]
    )
 
+Source Code Links
+-----------------
+
+If you document Python code, for example with autodoc, you can link each object to its
+source code on GitHub. The theme provides a function that finds the right file and line, for
+use with Sphinx's own `linkcode extension
+<https://www.sphinx-doc.org/en/master/usage/extensions/linkcode.html>`_:
+
+.. code-block:: python
+
+   from sphinx_wagtail_theme.linkcode import github_linkcode_resolve
+
+   extensions = ["sphinx_wagtail_theme", "sphinx.ext.autodoc", "sphinx.ext.linkcode"]
+
+   linkcode_resolve = github_linkcode_resolve(
+       "https://github.com/wagtail/wagtail",
+       # Only link to objects that are defined in these top-level packages.
+       packages=["wagtail"],
+       # The folder that contains the packages, if it is not the root of the repository.
+       # source_dir="src",
+   )
+
+On Read the Docs, the links point to the commit that the docs are built from, so that the line
+numbers stay correct. Elsewhere, they point to the ``main`` branch. To use another branch, tag
+or commit, set ``ref``.
+
+This imports your code, like autodoc does. Objects also get a link if you document them by hand,
+with directives such as ``py:class``, as long as their full name can be determined. Use
+``py:currentmodule`` if the name does not include the module.
+
+Do not combine this with ``sphinx.ext.viewcode``, as that adds its own links to a copy of the
+source code in your docs.
+
 Copy Page Menu
 --------------
 

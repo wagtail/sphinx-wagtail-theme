@@ -248,6 +248,16 @@ def test_tabs_do_not_move_when_switching(open_page, usage):
     assert positions() == before
 
 
+def test_source_links_stay_within_signatures(open_page):
+    page = open_page("examples/autodoc", "mobile")
+    signatures = page.locator("dt:has(> a > .viewcode-link)")
+    assert signatures.count()
+    for signature in signatures.all():
+        box = signature.bounding_box()
+        link = signature.locator(".viewcode-link").bounding_box()
+        assert link["y"] + link["height"] <= box["y"] + box["height"] + 1
+
+
 def test_items_in_the_sidebar_are_aligned(open_page):
     page = open_page()
     menu = page.get_by_role("navigation", name="Main menu")
