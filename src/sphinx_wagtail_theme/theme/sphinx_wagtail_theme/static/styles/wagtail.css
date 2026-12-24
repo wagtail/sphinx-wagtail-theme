@@ -322,6 +322,7 @@ nav.bd-links li > a:hover,
 }
 
 .onthispage {
+  padding-bottom: 0.25rem;
   color: var(--pst-color-text-base);
   font-weight: 700;
 }
@@ -393,6 +394,37 @@ html[data-theme='dark'] :is(
 
 .sidebar-secondary-item:has(> .tocsection) {
   padding-block: 0.25rem;
+}
+
+/* Scroll only the page contents, to keep the links below them visible. On short screens,
+ * the whole sidebar scrolls instead. */
+@media (min-height: 30rem) {
+  .bd-sidebar-secondary {
+    scrollbar-gutter: auto;
+  }
+
+  .sidebar-secondary__inner,
+  .sidebar-secondary-item:has(> nav.page-toc) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sidebar-secondary-item:not(:has(> nav.page-toc)) {
+    flex-shrink: 0;
+  }
+
+  .onthispage {
+    flex-shrink: 0;
+  }
+
+  nav.page-toc {
+    /* Put the scrollbar at the edge of the screen, and leave space for focus outlines. */
+    margin-inline: -0.1875rem -1rem;
+    padding: 0.1875rem 1rem 0.1875rem 0.1875rem;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
 }
 
 @media (min-width: 1200px) {

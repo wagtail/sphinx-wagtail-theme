@@ -256,7 +256,11 @@ def long_page(open_page, make_site):
     index = section("Home", "=") + section("Long", "-") + section("Methods", "~")
     index += "".join(section(f"Method {i}", "^") for i in range(40))
     index += "".join(section(f"Section {i}", "-") for i in range(40))
-    output = make_site('html_theme = "sphinx_wagtail_theme"\n', index)
+    conf = """
+html_theme = "sphinx_wagtail_theme"
+html_theme_options = {"report_issue_url": "https://example.com/issues"}
+"""
+    output = make_site(conf, index)
     page = open_page(output / "index")
     page.mouse.move(700, 450)
     return page
@@ -267,7 +271,9 @@ def scroll_to(page, name):
     heading.evaluate("(heading) => heading.scrollIntoView({ behavior: 'instant' })")
 
 
-def test_page_contents_follow_the_current_section(long_page):
+@pytest.mark.parametrize("height", [900, 400])
+def test_page_contents_follow_the_current_section(long_page, height):
+    long_page.set_viewport_size({"width": 1400, "height": height})
     contents = long_page.get_by_role("navigation", name="On this page")
     current = contents.locator("a[aria-current]")
     # Going from Method 39 to Section 0 collapses the methods.
@@ -275,6 +281,20 @@ def test_page_contents_follow_the_current_section(long_page):
         scroll_to(long_page, name)
         expect(current).to_have_text(name)
         expect(current).to_be_in_viewport(ratio=1)
+
+
+@pytest.mark.parametrize("viewport", VIEWPORTS)
+def test_links_below_long_page_contents_are_visible(long_page, viewport):
+    long_page.set_viewport_size(VIEWPORTS[viewport])
+    if viewport == "mobile":
+        long_page.get_by_role("button", name="On this page").click()
+    contents = long_page.get_by_role("navigation", name="On this page")
+    link = long_page.get_by_role("link", name="Report an issue")
+    expect(link).to_be_in_viewport(ratio=1)
+    contents.get_by_role("link", name="Section 39").scroll_into_view_if_needed()
+    expect(contents.get_by_role("link", name="Section 39")).to_be_in_viewport(ratio=1)
+    expect(link).to_be_in_viewport(ratio=1)
+    assert_accessible(long_page)
 
 
 @pytest.mark.parametrize("usage", ["hover", "keyboard"])

@@ -134,11 +134,13 @@ const initPageContents = (nav) => {
   const update = () => {
     const link = nav.querySelector('a[aria-current]');
     // The parent theme moves the contents to a dialog on small screens.
-    const scroller = nav.closest('.bd-sidebar-secondary, dialog');
-    if (!link || !scroller) return;
+    const sidebar = nav.closest('.bd-sidebar-secondary, dialog');
+    if (!link || !sidebar) return;
+    // On short screens, the whole sidebar scrolls.
+    const scroller = getComputedStyle(nav).overflowY === 'auto' ? nav : sidebar;
 
     // Do not move the contents while they are in use, except to follow a link in them.
-    const isInUse = scroller.matches(':hover, :has(:focus-visible)');
+    const isInUse = sidebar.matches(':hover, :has(:focus-visible)');
     if (isInUse && link.hash !== window.location.hash) return;
 
     const linkBox = link.getBoundingClientRect();
