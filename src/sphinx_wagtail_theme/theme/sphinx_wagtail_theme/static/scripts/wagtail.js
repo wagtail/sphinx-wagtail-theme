@@ -126,3 +126,34 @@ const initMenuFilter = (menu) => {
 };
 
 document.querySelectorAll('.bd-docs-nav:has(.wagtail-menu-filter)').forEach(initMenuFilter);
+
+/**
+ * Keep the current section in view in the page contents, as the page scrolls.
+ */
+const initPageContents = (nav) => {
+  const update = () => {
+    const link = nav.querySelector('a[aria-current]');
+    // The parent theme moves the contents to a dialog on small screens.
+    const scroller = nav.closest('.bd-sidebar-secondary, dialog');
+    if (!link || !scroller) return;
+
+    // Do not move the contents while they are in use, except to follow a link in them.
+    const isInUse = scroller.matches(':hover, :has(:focus-visible)');
+    if (isInUse && link.hash !== window.location.hash) return;
+
+    const linkBox = link.getBoundingClientRect();
+    const box = scroller.getBoundingClientRect();
+    const margin = isInUse ? 0 : box.height / 4;
+    const above = linkBox.top - (box.top + margin);
+    const below = linkBox.bottom - (box.bottom - margin);
+    if (above < 0) scroller.scrollTop += above;
+    else if (below > 0) scroller.scrollTop += below;
+  };
+
+  new MutationObserver(update).observe(nav, {
+    attributeFilter: ['aria-current'],
+    subtree: true,
+  });
+};
+
+document.querySelectorAll('#pst-page-toc-nav').forEach(initPageContents);

@@ -230,6 +230,69 @@ def test_main_menu_shows_current_page(open_page):
     expect(current).to_have_text("Great-grandchild")
 
 
+@pytest.fixture
+def long_page(open_page, make_site):
+    """A page with contents that do not fit the sidebar, and a section that collapses."""
+
+    def section(title, underline):
+        return f"{title}\n{underline * len(title)}\n\n" + "Text.\n\n" * 10
+
+    index = section("Home", "=") + section("Long", "-") + section("Methods", "~")
+    index += "".join(section(f"Method {i}", "^") for i in range(40))
+    index += "".join(section(f"Section {i}", "-") for i in range(40))
+    output = make_site('html_theme = "sphinx_wagtail_theme"\n', index)
+    page = open_page(output / "index")
+    page.mouse.move(700, 450)
+    return page
+
+
+def scroll_to(page, name):
+    heading = page.get_by_role("heading", name=name)
+    heading.evaluate("(heading) => heading.scrollIntoView({ behavior: 'instant' })")
+
+
+def test_page_contents_follow_the_current_section(long_page):
+    contents = long_page.get_by_role("navigation", name="On this page")
+    current = contents.locator("a[aria-current]")
+    # Going from Method 39 to Section 0 collapses the methods.
+    for name in ["Method 20", "Method 39", "Section 0", "Section 30", "Method 5"]:
+        scroll_to(long_page, name)
+        expect(current).to_have_text(name)
+        expect(current).to_be_in_viewport(ratio=1)
+
+
+@pytest.mark.parametrize("usage", ["hover", "keyboard"])
+def test_page_contents_do_not_move_while_in_use(long_page, usage):
+    contents = long_page.get_by_role("navigation", name="On this page")
+    current = contents.locator("a[aria-current]")
+    first = contents.get_by_role("link", name="Long")
+    if usage == "hover":
+        first.hover()
+    else:
+        long_page.keyboard.press("Tab")
+        first.focus()
+    scroll_to(long_page, "Section 30")
+    expect(current).to_have_text("Section 30")
+    expect(current).not_to_be_in_viewport()
+    expect(first).to_be_in_viewport()
+
+
+def test_page_contents_follow_clicked_links(long_page):
+    contents = long_page.get_by_role("navigation", name="On this page")
+    current = contents.locator("a[aria-current]")
+    scroll_to(long_page, "Method 39")
+    expect(current).to_have_text("Method 39")
+    contents.get_by_role("link", name="Section 5", exact=True).click()
+    expect(current).to_have_text("Section 5")
+    expect(current).to_be_in_viewport(ratio=1)
+    # Focus stays on a clicked link, but that should not stop the contents from moving.
+    long_page.mouse.move(700, 450)
+    long_page.mouse.wheel(0, 1)
+    scroll_to(long_page, "Section 35")
+    expect(current).to_have_text("Section 35")
+    expect(current).to_be_in_viewport(ratio=1)
+
+
 @pytest.mark.parametrize("mode", ["light", "dark"])
 def test_mobile_menu_with_keyboard(open_page, mode):
     page = open_page(NESTED_PAGE, "mobile", mode)

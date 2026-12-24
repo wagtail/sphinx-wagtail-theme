@@ -11,7 +11,7 @@ This is a rewrite of the theme, based on the [PyData Sphinx Theme](https://pydat
 -   Show up to five levels of pages in the main menu
 -   Remember the state of the sidebar and its menu between pages
 -   Add a box to filter the pages in the main menu
--   Highlight the current section in the page contents
+-   Highlight the current section in the page contents, and keep it in view
 -   Add a link to the GitHub repository in the header (#316)
 -   Add a link to report an issue with a page
 -   Support columns of links in the footer
