@@ -277,12 +277,11 @@ nav.bd-links li > a:hover,
   flex-shrink: 0;
   height: 1rem;
   padding: 0;
-  color: inherit;
 }
 
 .bd-sidebar-primary
   #pst-collapse-sidebar-button:is(:hover, :not(:hover))
-  .pst-collapse-sidebar-label {
+  :is(.pst-icon, .pst-collapse-sidebar-label) {
   color: inherit;
   text-decoration: none;
 }
