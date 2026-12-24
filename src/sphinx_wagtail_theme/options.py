@@ -1,10 +1,13 @@
 """Translate this theme's options to those of pydata-sphinx-theme."""
 
 import re
+from html import unescape
+from urllib.parse import quote
 
 GITHUB_DOCS_URL = re.compile(
     r"^(?P<repository>https://github\.com/[^/]+/[^/]+)/(?:blob|edit|tree)/.+"
 )
+TAG = re.compile(r"<[^>]+>")
 
 
 def parse_links(value):
@@ -15,6 +18,17 @@ def parse_links(value):
         if separator:
             links.append({"text": text.strip(), "url": url.strip()})
     return links
+
+
+def parse_link_groups(value):
+    """Parse a dictionary of titles to ``(text, URL)`` pairs, or a string of links."""
+    if not isinstance(value, dict):
+        links = parse_links(value)
+        return [{"title": "", "links": links}] if links else []
+    return [
+        {"title": title, "links": [{"text": text, "url": url} for text, url in links]}
+        for title, links in value.items()
+    ]
 
 
 def translate_options(app):
@@ -40,19 +54,45 @@ def translate_options(app):
 
     # In this theme, `github_url` is the location of the docs source files, used for
     # edit links. In the parent theme, it is the repository, used for an icon link.
-    github_url = get("github_url")
+    docs_url = github_url = get("github_url")
     if match := GITHUB_DOCS_URL.match(github_url or ""):
-        options["github_url"] = match["repository"]
+        github_url = match["repository"]
+        options["report_issue_url"] = (
+            get("report_issue_url") or f"{github_url}/issues/new"
+        )
         app.config.html_context.setdefault(
-            "edit_page_url_template", github_url.rstrip("/") + "/{{ file_name }}"
+            "edit_page_url_template", docs_url.rstrip("/") + "/{{ file_name }}"
         )
         app.config.html_context.setdefault("edit_page_provider_name", "GitHub")
         options.setdefault("use_edit_page_button", True)
 
+    # The parent theme's icon for `github_url` is a square, unlike the others.
+    if github_url:
+        options["github_url"] = ""
+        options["icon_links"] = [
+            {"name": "GitHub", "url": github_url, "icon": "fa-brands fa-github"},
+            *(options.get("icon_links") or []),
+        ]
 
-def add_links(context):
+
+def get_report_issue_url(context, pagename):
+    """Return the URL to report an issue with a page, if it has a source file."""
+    if not context.get("page_source_suffix"):
+        return ""
+    title = unescape(TAG.sub("", context.get("title") or ""))
+    return (
+        (context.get("theme_report_issue_url") or "")
+        .replace("{pagename}", quote(pagename))
+        .replace("{title}", quote(title, safe=""))
+    )
+
+
+def add_links(context, pagename):
     context["wagtail_header_links"] = parse_links(context.get("theme_header_links"))
-    context["wagtail_footer_links"] = parse_links(context.get("theme_footer_links"))
+    context["wagtail_footer_links"] = parse_link_groups(
+        context.get("theme_footer_links")
+    )
+    context["wagtail_report_issue_url"] = get_report_issue_url(context, pagename)
 
 
 def update_page_context(context):

@@ -125,6 +125,22 @@ def test_sidebar_state_persists(open_page):
     expect(menu).to_be_visible()
 
 
+def test_main_menu_hover_distinguishes_link_and_toggle(open_page):
+    page = open_page()
+    menu = page.get_by_role("navigation", name="Main menu")
+    link = menu.get_by_role("link", name="Examples", exact=True)
+    toggle = menu.get_by_label("Subpages of Examples", exact=True).locator(
+        ".toctree-toggle"
+    )
+    transparent = "rgba(0, 0, 0, 0)"
+    link.hover()
+    expect(link).not_to_have_css("background-color", transparent)
+    expect(toggle).to_have_css("background-color", transparent)
+    toggle.hover()
+    expect(link).to_have_css("background-color", transparent)
+    expect(toggle).not_to_have_css("background-color", transparent)
+
+
 def test_main_menu_shows_current_page(open_page):
     page = open_page(NESTED_PAGE)
     current = page.get_by_role("navigation", name="Main menu").locator(

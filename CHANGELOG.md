@@ -12,6 +12,8 @@ This is a rewrite of the theme, based on the [PyData Sphinx Theme](https://pydat
 -   Remember the state of the sidebar and its menu between pages
 -   Highlight the current section in the page contents
 -   Add a link to the GitHub repository in the header (#316)
+-   Add a link to report an issue with a page
+-   Support columns of links in the footer
 -   Support tabs and cards from sphinx-design
 -   Support all options of the PyData Sphinx Theme
 
@@ -24,6 +26,7 @@ This is a rewrite of the theme, based on the [PyData Sphinx Theme](https://pydat
 ### Removed
 
 -   Drop support for Python < 3.11 and Sphinx < 8.2
+-   Remove the link to the source of a page. Add `sourcelink` to `secondary_sidebar_items` to show it
 
 ### Fixed
 

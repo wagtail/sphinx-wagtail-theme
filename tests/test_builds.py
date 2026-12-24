@@ -73,6 +73,32 @@ def test_options(make_site):
     assert not soup.select('nav[aria-label="Footer"]')
     icon = soup.select_one(".navbar-icon-links a")
     assert icon["href"] == "https://github.com/wagtail/example"
+    issue = soup.select_one(".reportissue a")
+    assert issue["href"] == "https://github.com/wagtail/example/issues/new"
+    assert not soup.select(".sourcelink")
+
+
+def test_report_issue_url(make_site):
+    url = "https://example.com/new?title={title}&page={pagename}"
+    conf = f'{THEME}html_theme_options = {{"report_issue_url": "{url}"}}'
+    index = "Home\n====\n\n.. toctree::\n\n   a/child\n"
+    files = {"a/child.rst": "``Q&A`` <b>\n===========\n"}
+    output = make_site(conf, index=index, files=files)
+    link = parse(output, "a/child.html").select_one(".reportissue a")
+    assert link["href"] == (
+        "https://example.com/new?title=Q%26A%20%3Cb%3E&page=a/child"
+    )
+    assert not parse(output, "genindex.html").select(".reportissue")
+
+
+def test_footer_link_groups(make_site):
+    groups = {"One & two": [("A, b", "https://example.com/?a=1&b=2")], "Three": []}
+    soup = parse(make_site(f'{THEME}html_theme_options = {{"footer_links": {groups}}}'))
+    footer = soup.select_one('nav[aria-label="Footer"]')
+    assert [title.get_text() for title in footer.select("h2")] == list(groups)
+    link = footer.select_one("a")
+    assert link.get_text() == "A, b"
+    assert link["href"] == "https://example.com/?a=1&b=2"
 
 
 def test_project_can_hide_logo(make_site):

@@ -41,6 +41,31 @@ to the repository in the header. It should point to your docs folder in your def
        github_url = "https://github.com/wagtail/sphinx_wagtail_theme/blob/main/docs/"
    )
 
+Report an Issue Link
+--------------------
+
+Each page also has a "Report an issue" link. By default, it opens a new issue in the
+repository of ``github_url``. To use another URL, for example to prefill the fields of an
+issue template, set ``report_issue_url``. The URL can contain ``{title}`` and
+``{pagename}``, which are replaced with the title and path of the page.
+
+.. code-block:: python
+
+   html_theme_options = dict(
+       report_issue_url = "https://github.com/wagtail/sphinx_wagtail_theme/issues/new?title={title}"
+   )
+
+To choose which links to show, use the ``secondary_sidebar_items`` option. For example,
+this also adds a link to the source of the page:
+
+.. code-block:: python
+
+   html_theme_options = dict(
+       secondary_sidebar_items = [
+           "page-toc", "edit-this-page", "report-issue", "sourcelink"
+       ]
+   )
+
 Header & Footer Links
 ---------------------
 
@@ -60,6 +85,20 @@ separate page title (left of pipe) from URL (right of pipe).
            "Legal|http://example.com/dev/null",
        ]),
     )
+
+To show the footer links in columns, use a dictionary of titles and links instead:
+
+.. code-block:: python
+
+   html_theme_options = dict(
+       footer_links = {
+           "Community": [
+               ("Blog", "http://example.com/blog"),
+               ("Events", "http://example.com/events"),
+           ],
+           "Contributing": [("Roadmap", "http://example.com/roadmap")],
+       },
+   )
 
 Show Copyright in Footer
 ------------------------

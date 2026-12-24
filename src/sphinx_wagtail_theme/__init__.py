@@ -48,7 +48,7 @@ def builder_inited(app):
 def add_page_context(app, pagename, templatename, context, doctree):
     if uses_this_theme(app):
         context["wagtail_theme_version"] = __version__
-        options.add_links(context)
+        options.add_links(context, pagename)
 
 
 def update_page_context(app, pagename, templatename, context, doctree):

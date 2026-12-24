@@ -19,6 +19,8 @@ Options
 - ``html_theme_path`` and ``get_html_theme_path()`` are no longer necessary. You can remove
   them.
 - Search is now in the header. You can remove ``searchbox.html`` from ``html_sidebars``.
+- The link to the source of a page is no longer shown by default. To show it, add
+  ``sourcelink`` to ``secondary_sidebar_items``.
 - The ``template`` field in the metadata of a page is no longer supported.
 
 Custom templates
