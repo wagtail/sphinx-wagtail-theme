@@ -72,12 +72,13 @@ def test_page(open_page, name, viewport, mode):
 @pytest.mark.parametrize("mode", ["light", "dark"])
 @pytest.mark.parametrize("name", ["Site navigation", "On this page", "Search"])
 def test_mobile_header_icons_are_visible(open_page, name, mode):
-    """Axe does not check the contrast of icons. The header is dark in both modes."""
+    """Axe does not check the contrast of icons."""
     page = open_page("examples/headings", "mobile", mode)
     icon = (
         page.locator(".bd-header").get_by_role("button", name=name).locator(".fa-solid")
     )
-    expect(icon).to_have_css("color", re.compile(r"^rgb\((2[2-5]\d(, )?){3}\)$"))
+    channel = r"\d{1,2}" if mode == "light" else r"2[2-5]\d"
+    expect(icon).to_have_css("color", re.compile(rf"^rgb\(({channel}(, )?){{3}}\)$"))
 
 
 def test_skip_link(open_page):

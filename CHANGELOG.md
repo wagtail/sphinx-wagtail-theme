@@ -19,6 +19,7 @@ This is a rewrite of the theme, based on the [PyData Sphinx Theme](https://pydat
 
 ### Changed
 
+-   Match the colors, headings and navigation of the redesigned [Wagtail user guide](https://guide.wagtail.org/)
 -   Limit the width of the content (#318)
 -   Use Bootstrap 5 instead of Bootstrap 4 (#254)
 -   Package the theme with `pyproject.toml` and Flit, without a Node.js build step (#134)

@@ -22,6 +22,7 @@ logo_width = ""
 # Different defaults for options of the parent theme.
 navigation_depth = "5"
 show_toc_level = "2"
+navbar_align = "right"
 navbar_center = "header-links"
 footer_start = "footer-links"
 footer_center = "copyright, last-updated"

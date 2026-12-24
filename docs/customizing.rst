@@ -29,6 +29,10 @@ The path of the logo is relative to the ``_static`` folder. Its size follows fro
 of the header. If you set ``project_name``, the logo is decorative, so it does not need
 alternative text. Otherwise, use ``logo_alt``.
 
+The header is light in light mode, and dark in dark mode. If your logo is not visible on both,
+use a separate image for each mode, with the `logo option of the PyData Sphinx Theme
+<https://pydata-sphinx-theme.readthedocs.io/en/stable/user_guide/branding.html>`_.
+
 GitHub Link
 -----------
 

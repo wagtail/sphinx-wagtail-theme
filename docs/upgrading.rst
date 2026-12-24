@@ -18,6 +18,8 @@ Options
 - ``logo_height`` and ``logo_width`` no longer have an effect.
 - ``html_theme_path`` and ``get_html_theme_path()`` are no longer necessary. You can remove
   them.
+- The header is now light in light mode. If you use a custom logo, including the bundled
+  ``img/wagtail-logo.svg``, check that it is visible in both modes.
 - Search is now in the header. You can remove ``searchbox.html`` from ``html_sidebars``.
 - The link to the source of a page is no longer shown by default. To show it, add
   ``sourcelink`` to ``secondary_sidebar_items``.
