@@ -33,6 +33,52 @@
     </label>
     <p role="status" data-empty="{{ _('No matching pages') }}"></p>
   </div>
+  <script data-cfasync="false">
+    (() => {
+      const key = 'sphinx-wagtail:menu-state';
+      const state = JSON.parse(sessionStorage.getItem(key) || '{}');
+      const menu = document.currentScript.closest('.bd-docs-nav');
+      const sidebar = document.getElementById('pst-primary-sidebar');
+      const items = new Map();
+
+      // The browser may show the menu before it is complete, so restore each item as it is added.
+      const restoreItems = () => {
+        menu.querySelectorAll('li > a + details').forEach((details) => {
+          if (items.has(details)) return;
+          const path = details.previousElementSibling.pathname.replace(/index\.html$/, '');
+          items.set(details, path);
+          // Always show where the current page is.
+          if (path in state && !details.parentElement.classList.contains('current')) {
+            details.open = state[path];
+          }
+        });
+      };
+      const observer = new MutationObserver(restoreItems);
+      observer.observe(menu, { childList: true, subtree: true });
+
+      // The parent theme stores the scroll position, but only restores it once the page is loaded.
+      const scrollTop = parseInt(sessionStorage.getItem('sidebar-scroll-top'), 10);
+      if (sidebar && scrollTop > 0) {
+        // Make room to scroll before the items are added.
+        menu.style.minHeight = `${scrollTop + sidebar.clientHeight}px`;
+        sidebar.scrollTop = scrollTop;
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        observer.disconnect();
+        restoreItems();
+        menu.style.minHeight = '';
+      });
+
+      window.addEventListener('pagehide', () => {
+        items.forEach((path, details) => {
+          // The filter opens items temporarily, and keeps their state here.
+          state[path] = JSON.parse(details.dataset.open ?? details.open);
+        });
+        sessionStorage.setItem(key, JSON.stringify(state));
+      });
+    })();
+  </script>
   <div class="bd-toc-item navbar-nav">
     {{- generate_main_menu(
       show_nav_level=theme_show_nav_level | int,
@@ -43,30 +89,3 @@
     ) -}}
   </div>
 </nav>
-<script data-cfasync="false">
-  (() => {
-    const key = 'sphinx-wagtail:menu-state';
-    const state = JSON.parse(sessionStorage.getItem(key) || '{}');
-    const items = [...document.querySelectorAll('.bd-docs-nav li > a + details')].map(
-      (details) => {
-        const path = details.previousElementSibling.pathname;
-        return { details, path: path.replace(/index\.html$/, '') };
-      },
-    );
-
-    items.forEach(({ details, path }) => {
-      // Always show where the current page is.
-      if (path in state && !details.parentElement.classList.contains('current')) {
-        details.open = state[path];
-      }
-    });
-
-    window.addEventListener('pagehide', () => {
-      items.forEach(({ details, path }) => {
-        // The filter opens items temporarily, and keeps their state here.
-        state[path] = JSON.parse(details.dataset.open ?? details.open);
-      });
-      sessionStorage.setItem(key, JSON.stringify(state));
-    });
-  })();
-</script>

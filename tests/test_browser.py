@@ -133,6 +133,20 @@ def test_sidebar_state_persists(open_page):
     expect(menu).to_be_visible()
 
 
+def test_sidebar_scroll_is_restored_before_scripts_load(open_page):
+    page = open_page()
+    page.set_viewport_size({"width": 1400, "height": 400})
+    menu = page.get_by_role("navigation", name="Main menu")
+    menu.get_by_label("Subpages of Examples", exact=True).focus()
+    page.keyboard.press("Enter")
+    sidebar = page.locator("#pst-primary-sidebar")
+    sidebar.evaluate("(sidebar) => { sidebar.scrollTop = 100; }")
+    # The parent theme also restores the position, but only after its script is loaded.
+    page.route("**/pydata-sphinx-theme.js*", lambda route: route.abort())
+    page.reload()
+    assert sidebar.evaluate("(sidebar) => sidebar.scrollTop") == 100
+
+
 @pytest.mark.parametrize("mode", ["light", "dark"])
 def test_main_menu_filter(open_page, mode):
     page = open_page(mode=mode)
