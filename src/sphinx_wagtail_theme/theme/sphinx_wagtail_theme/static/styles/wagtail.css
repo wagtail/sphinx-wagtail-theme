@@ -171,6 +171,74 @@ nav.bd-links ul ul {
   color: var(--pst-color-primary);
 }
 
+/* Search results, in the dialog and on the search page */
+#pst-search-dialog #search-results {
+  overflow-y: auto;
+  margin-block-start: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+}
+
+#search-results > h2 {
+  margin-block: 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+#search-results .search-summary {
+  margin-block-end: 0.5rem;
+  color: var(--pst-color-text-muted);
+}
+
+#search-results ul.search {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#search-results ul.search > li {
+  margin: 0;
+  padding: 0.75rem 0;
+  border-block-start: 1px solid var(--pst-color-border);
+  background-image: none;
+  overflow-wrap: anywhere;
+}
+
+#search-results ul.search > li > a {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+#search-results .context {
+  margin: 0.25rem 0 0;
+  color: var(--pst-color-text-muted);
+  font-size: 0.875rem;
+}
+
+#search-results .wagtail-search-location {
+  margin: 0;
+  color: var(--pst-color-text-muted);
+  font-size: 0.75rem;
+}
+
+#search-results mark {
+  padding: 0;
+  background-color: transparent;
+  color: var(--pst-color-text-base);
+  font-weight: 600;
+}
+
+#search-results .wagtail-search-sections {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+#search-results .wagtail-search-sections > li::before {
+  content: '# ' / '';
+  color: var(--pst-color-text-muted);
+}
+
 /* Primary sidebar */
 .bd-sidebar-primary,
 #pst-primary-sidebar-modal {

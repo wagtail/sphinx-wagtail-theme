@@ -49,6 +49,7 @@ html_theme = "sphinx_wagtail_theme"
 html_theme_options = {
     "project_name": "Sphinx Wagtail Theme",
     "github_url": "https://github.com/wagtail/sphinx-wagtail-theme/blob/main/docs/",
+    "search_engine": "pagefind",
 }
 html_show_sphinx = True
 html_static_path = []

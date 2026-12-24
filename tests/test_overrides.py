@@ -16,6 +16,9 @@ OVERRIDES = {
     "components/search-button-field.html": "db2b6c1dc506514d615374a4ccd6f76a354de5150da928190c04fede3cc11e92",
     # Intentionally empty in this theme, as search is in the header.
     "components/searchbox.html": "a6e27b8cba9940585a908ad63ea6948a735d1ae1c3095359feeb0fda574e2a02",
+    # Ours extend these, to remove the script with Sphinx's index if Pagefind is on.
+    "layout.html": "83e60dd09ad88ede51e53365b454a96ddd5fefd9ca5b43710ac0c470e25e18ac",
+    "search.html": "098d19aa34f7874cf084d8285df89fb61c15e88b67ea98a43c989c88146ba65b",
 }
 
 

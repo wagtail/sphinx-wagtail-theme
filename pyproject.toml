@@ -34,6 +34,10 @@ dependencies = [
     "sphinx-copybutton",
 ]
 
+[project.optional-dependencies]
+# New minor versions can change the ranking of results.
+pagefind = ["pagefind[bin]>=1.6,<1.7"]
+
 [project.urls]
 Homepage = "https://github.com/wagtail/sphinx-wagtail-theme"
 Documentation = "https://sphinx-wagtail-theme.readthedocs.io/"
@@ -46,6 +50,7 @@ sphinx_wagtail_theme = "sphinx_wagtail_theme"
 [dependency-groups]
 docs = [
     "myst-parser",
+    "pagefind[bin]>=1.6,<1.7",
     "sphinx-autobuild",
     "sphinx-design",
     "sphinx-llm>=1.1",

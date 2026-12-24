@@ -15,6 +15,8 @@ github_url = ""
 report_issue_url = ""
 copy_page_prompt_url = ""
 copy_page_links = ""
+search_engine = "sphinx"
+search_page_weights = ""
 
 # Accepted so that existing configurations build without warnings, but unused:
 # the size of the logo is controlled by the height of the header.
@@ -24,6 +26,7 @@ logo_width = ""
 # Different defaults for options of the parent theme.
 navigation_depth = "5"
 show_toc_level = "2"
+search_as_you_type = "true"
 navbar_align = "right"
 navbar_center = "header-links"
 article_header_end = "copy-page"

@@ -1,0 +1,4 @@
+{%- extends "pydata_sphinx_theme/search.html" %}
+{%- block scripts %}
+  {{- wagtail_remove_search_index(super()) }}
+{%- endblock scripts %}

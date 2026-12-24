@@ -1,0 +1,4 @@
+{%- extends "pydata_sphinx_theme/layout.html" %}
+{%- block extrahead %}
+  {{- wagtail_remove_search_index(super()) }}
+{%- endblock extrahead %}

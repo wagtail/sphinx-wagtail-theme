@@ -131,6 +131,41 @@ To add more items to the menu, use these options:
 
 To hide the menu, set ``article_header_end`` to an empty list.
 
+.. _search-engine:
+
+Search
+------
+
+By default, the theme uses the built-in search of Sphinx. You can use `Pagefind
+<https://pagefind.app/>`_ instead. It handles misspelled words, and is usually better at
+finding pages by topic. Like the built-in search, it does not need a server. To use it,
+install the theme with the ``pagefind`` extra:
+
+.. code-block:: console
+
+   $ pip install "sphinx-wagtail-theme[pagefind]"
+
+Then, enable it in ``conf.py``:
+
+.. code-block:: python
+
+   html_theme_options = dict(
+       search_engine = "pagefind",
+       # Optional. Show some pages higher or lower in the results. The default is 1.
+       # If multiple patterns match the name of a page, the last one applies.
+       search_page_weights = {
+           "releases/*": 0.3,
+           "releases/upgrading": 1,
+       },
+   )
+
+The results include the documented Python objects, and sections with the name of a setting or
+function as their title. To leave out a page, add ``:nosearch:`` to its `metadata
+<https://www.sphinx-doc.org/en/master/usage/restructuredtext/field-lists.html#file-wide-metadata>`_.
+
+Pagefind only works when the docs are on a web server. If you open the files directly, the
+theme uses the built-in search. It only loads the index of the built-in search in that case.
+
 Header & Footer Links
 ---------------------
 

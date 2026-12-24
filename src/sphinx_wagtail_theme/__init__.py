@@ -9,16 +9,13 @@ so ``setup()`` also runs for EPUB and LaTeX builds, where the parent cannot work
 from importlib.metadata import version
 from pathlib import Path
 
-from . import copy_page, navigation, options
+from . import copy_page, navigation, options, search
 
 __version__ = version("sphinx-wagtail-theme")
 
 PACKAGE_DIR = Path(__file__).parent.resolve()
 THEME_NAME = "sphinx_wagtail_theme"
 THEME_DIR = PACKAGE_DIR / "theme" / THEME_NAME
-
-# Read the Docs only sends the event that wagtail.js listens to if this tag is present.
-READTHEDOCS_META_TAG = '<meta name="readthedocs-addons-api-version" content="1" />'
 
 
 def get_html_theme_path():
@@ -43,18 +40,23 @@ def builder_inited(app):
         return
     options.translate_options(app)
     app.add_js_file("scripts/wagtail.js", loading_method="defer")
+    search.builder_inited(app)
+
+
+def build_finished(app, exception):
+    if uses_this_theme(app):
+        search.build_finished(app, exception)
 
 
 def add_page_context(app, pagename, templatename, context, doctree):
     if uses_this_theme(app):
         context["wagtail_theme_version"] = __version__
         options.add_links(context, pagename)
+        search.add_page_context(app, context)
 
 
 def update_page_context(app, pagename, templatename, context, doctree):
     if uses_this_theme(app):
-        # Not in a template block, as projects may override those without `super()`.
-        context["metatags"] = context.get("metatags", "") + READTHEDOCS_META_TAG
         options.update_page_context(context)
         copy_page.update_page_context(context)
         navigation.update_page_context(context)
@@ -76,6 +78,7 @@ def setup(app):
     app.connect("builder-inited", builder_inited, priority=400)
     app.connect("html-page-context", add_page_context, priority=400)
     app.connect("html-page-context", update_page_context, priority=600)
+    app.connect("build-finished", build_finished)
 
     return {
         "version": __version__,

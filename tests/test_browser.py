@@ -3,9 +3,11 @@
 import os
 import re
 import threading
+from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlencode
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
@@ -406,35 +408,40 @@ def test_search_with_keyboard(open_page, mode):
     expect(page.locator("#search-results a").first).to_be_visible()
 
 
-@pytest.mark.parametrize("trigger", ["click", "keyboard"])
-@pytest.mark.parametrize("enabled", [True, False])
-def test_read_the_docs_search(open_page, trigger, enabled):
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("viewport", VIEWPORTS)
+def test_search_as_you_type(open_page, viewport, mode):
+    page = open_page(NESTED_PAGE, viewport, mode)
+    page.get_by_role("button", name="Search").click()
+    page.keyboard.type("admonitions")
+    link = page.get_by_role("dialog").get_by_role("link", name="Admonitions").first
+    expect(link).to_be_visible()
+    assert_accessible(page)
+    page.keyboard.press("Tab")
+    expect(link).to_be_focused()
+    page.keyboard.press("Enter")
+    page.wait_for_url("**/examples/admonitions.html*")
+
+
+def test_search_as_you_type_drops_previous_results(open_page):
+    """Sphinx still adds results of the first search when the second one starts."""
     page = open_page()
+    page.keyboard.press("ControlOrMeta+k")
     page.evaluate(
-        """(enabled) => {
-            window.searchCount = 0;
-            document.addEventListener('readthedocs-search-show', () => {
-                window.searchCount += 1;
-            });
-            const data = { addons: { search: { enabled } } };
-            document.dispatchEvent(
-                new CustomEvent('readthedocs-addons-data-ready', {
-                    detail: { data: () => data },
-                }),
-            );
-        }""",
-        enabled,
+        """() => {
+            Search.performSearch('theme');
+            document.querySelector('#search-results').replaceChildren();
+            Search.performSearch('admonitions');
+        }"""
     )
-    if trigger == "click":
-        page.get_by_role("button", name="Search").click()
-    else:
-        page.keyboard.press("ControlOrMeta+k")
-    dialog = page.locator("#pst-search-dialog")
-    if enabled:
-        expect(dialog).to_be_hidden()
-    else:
-        expect(dialog).to_be_visible()
-    assert page.evaluate("window.searchCount") == int(enabled)
+    page.wait_for_function(
+        """() => {
+            const summary = document.querySelector('#search-results .search-summary');
+            const count = document.querySelectorAll('#search-results .search > li').length;
+            return summary.textContent.includes(`found ${count} pages`);
+        }""",
+        timeout=5000,
+    )
 
 
 def test_color_mode_with_keyboard(open_page):
@@ -462,23 +469,278 @@ class Server(ThreadingHTTPServer):
     request_queue_size = 128
 
 
-@pytest.fixture
-def copy_page(browser, docs_html):
-    """A page on a server, as browsers do not allow fetching from file URLs."""
-    handler = partial(SimpleHTTPRequestHandler, directory=docs_html)
+@contextmanager
+def serve(folder):
+    """Start a server, as browsers do not allow fetching from file URLs."""
+    # Use a subfolder, like Read the Docs.
+    handler = partial(SimpleHTTPRequestHandler, directory=folder.parent)
     with Server(("localhost", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        url = f"http://localhost:{server.server_port}"
-        context = browser.new_context(
-            viewport=VIEWPORTS["desktop"],
-            base_url=url,
-            permissions=["clipboard-read", "clipboard-write"],
-        )
-        page = context.new_page()
-        page.goto("/examples/headings.html")
-        yield page
-        context.close()
+        yield f"http://localhost:{server.server_port}/{folder.name}/"
         server.shutdown()
+
+
+@pytest.fixture
+def server_url(docs_html):
+    with serve(docs_html) as url:
+        yield url
+
+
+@pytest.fixture
+def copy_page(browser, server_url):
+    context = browser.new_context(
+        viewport=VIEWPORTS["desktop"],
+        base_url=server_url,
+        permissions=["clipboard-read", "clipboard-write"],
+    )
+    page = context.new_page()
+    page.goto("examples/headings.html")
+    yield page
+    context.close()
+
+
+@pytest.fixture
+def pagefind_page(browser, server_url):
+    context = browser.new_context(base_url=server_url)
+    yield context.new_page()
+    context.close()
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("viewport", VIEWPORTS)
+def test_pagefind_dialog(pagefind_page, viewport, mode):
+    page = pagefind_page
+    page.emulate_media(color_scheme=mode, reduced_motion="reduce")
+    page.set_viewport_size(VIEWPORTS[viewport])
+    page.goto(f"{NESTED_PAGE}.html")
+    page.get_by_role("button", name="Search").click()
+    dialog = page.get_by_role("dialog")
+    # Sphinx does not find misspelled words.
+    page.keyboard.type("admonitons")
+    link = dialog.get_by_role("link", name="Admonitions", exact=True).first
+    expect(link).to_be_visible()
+    assert_accessible(page)
+    link.click()
+    page.wait_for_url("**/examples/admonitions.html")
+
+
+def test_pagefind_queries(browser, make_site):
+    conf = (
+        'html_theme = "sphinx_wagtail_theme"\n'
+        'html_theme_options = {"search_engine": "pagefind"}\n'
+    )
+    api = """
+API
+===
+
+.. py:module:: example.admin
+
+.. py:class:: Panel
+
+   .. py:method:: serve()
+
+.. py:function:: construct_main_menu()
+
+.. py:function:: in_menu()
+"""
+    files = {
+        "api.rst": api,
+        "customizing.rst": "Customizing pages\n=================\n\nChange the editor.\n",
+        "old.rst": "Old notes\n=========\n\nYou can customise things.\n",
+    }
+    index = "Home\n====\n\n.. toctree::\n\n   api\n   customizing\n   old\n"
+    expected = {
+        "how do I customise the editor": "Customizing pages",
+        "main_menu": "example.admin.construct_main_menu",
+        "serve()": "example.admin.Panel.serve",
+        "example.admin": "API",
+    }
+    with serve(make_site(conf, index, files=files)) as url:
+        page = browser.new_page()
+        for query, result in expected.items():
+            page.goto(f"{url}search.html?{urlencode({'q': query})}")
+            results = page.locator("#search-results .search > li > a")
+            expect(results.first).to_have_text(result)
+        page.close()
+
+
+def test_pagefind_shows_topic_before_objects(browser, make_site):
+    conf = (
+        'html_theme = "sphinx_wagtail_theme"\n'
+        'html_theme_options = {"search_engine": "pagefind"}\n'
+    )
+    names = [f"{verb}_snippet_{i}" for verb in ("before", "after") for i in range(10)]
+    hooks = "".join(f"{name}\n{'-' * 20}\n\nA snippet hook.\n\n" for name in names)
+    files = {
+        "hooks.rst": f"Hooks\n=====\n\n{hooks}",
+        "snippets.rst": f"Snippets\n========\n\n{'Reusable content for a site. ' * 20}",
+    }
+    index = "Home\n====\n\n.. toctree::\n\n   hooks\n   snippets\n"
+    with serve(make_site(conf, index, files=files)) as url:
+        page = browser.new_page()
+        page.goto(url)
+        page.keyboard.press("ControlOrMeta+k")
+        page.keyboard.type("snippets")
+        results = page.locator("#search-results .search > li > a")
+        expect(results.first).to_have_text("Snippets")
+        page.close()
+
+
+@pytest.fixture
+def search(pagefind_page):
+    """Search on the search page, and return the links of the results."""
+
+    def search(query):
+        pagefind_page.goto(f"search.html?{urlencode({'q': query})}")
+        return pagefind_page.locator("#search-results .search > li > a")
+
+    return search
+
+
+@pytest.mark.parametrize(
+    "query", ["Page.get_children", "Page.get_children()", "page_demo.Page.get_children"]
+)
+def test_pagefind_finds_dotted_names(search, query):
+    expect(search(query).first).to_have_text("page_demo.Page.get_children")
+
+
+@pytest.mark.parametrize(
+    ("query", "corrected", "result"),
+    [
+        ("admonishons", "admonitions", "Admonitions"),
+        ("get_childern", "get_children", "page_demo.Page.get_children"),
+        # Incomplete words, as the stem of these is not the start of the complete word.
+        ("admoniti", "admonitions", "Admonitions"),
+    ],
+)
+def test_pagefind_corrects_misspelled_words(
+    pagefind_page, search, query, corrected, result
+):
+    expect(search(query).first).to_have_text(result)
+    summary = pagefind_page.locator("#search-results").get_by_role("status")
+    expect(summary).to_contain_text(f"Showing results for “{corrected}”")
+
+
+def test_pagefind_corrects_words_in_headings_and_ranks_phrases(browser, make_site):
+    conf = (
+        'html_theme = "sphinx_wagtail_theme"\n'
+        'html_theme_options = {"search_engine": "pagefind", '
+        '"search_page_weights": {"a_old": 0.1}}\n'
+    )
+    files = {
+        "a_old.rst": "Old\n===\n\nNotes on rich text, and as such. Multi-site.\n",
+        "backends.rst": (
+            "Backends\n========\n\nElasticsearch\n-------------\n\nFast.\n\n"
+            f"Right\n-----\n\nMySQL {'and more ' * 50} light.\n"
+        ),
+        "editor.rst": "Rich text\n=========\n\nWrite rich text here.\n",
+    }
+    index = "Home\n====\n\n.. toctree::\n\n   a_old\n   backends\n   editor\n"
+    expected = {
+        "elasticsaerch": ("Backends", "Showing results for “elasticsearch”"),
+        '"rich text"': ("Rich text", "Search finished"),
+        "multisite": ("Old", "Search finished"),
+        # The excerpt does not have all words, but these are not misspelled.
+        "mysql light": ("Backends", "Search finished"),
+        "asdfghjkl backends": ("Backends", "Showing results for “backends”"),
+    }
+    with serve(make_site(conf, index, files=files)) as url:
+        page = browser.new_page()
+        results = page.locator("#search-results .search > li > a")
+        summary = page.locator("#search-results").get_by_role("status")
+        for query, (result, text) in expected.items():
+            page.goto(f"{url}search.html?{urlencode({'q': query})}")
+            expect(results.first).to_have_text(result)
+            expect(summary).to_contain_text(text)
+            is_changed = text.startswith("Showing")
+            assert ("Showing results for" in summary.inner_text()) == is_changed
+        # Pagefind on its own finds `as`.
+        page.goto(f"{url}search.html?q=asdfghjkl")
+        expect(summary).to_contain_text("did not match any documents")
+        expect(results).to_have_count(0)
+        page.close()
+
+
+def test_pagefind_does_not_correct_other_words(pagefind_page, search):
+    expect(search("admonition").first).to_be_visible()
+    summary = pagefind_page.locator("#search-results").get_by_role("status")
+    expect(summary).to_contain_text("Search finished")
+    expect(summary).not_to_contain_text("Showing results for")
+
+
+def fail_first_request(page, pattern):
+    """Abort the first request that matches, and return a list of all of them."""
+    requests = []
+
+    def handle(route):
+        requests.append(route.request.url)
+        if len(requests) == 1:
+            route.abort()
+        else:
+            route.continue_()
+
+    page.route(pattern, handle)
+    return requests
+
+
+def test_pagefind_skips_results_that_fail_to_load(pagefind_page, search):
+    warnings = []
+    pagefind_page.on("console", lambda message: warnings.append(message.text))
+    requests = fail_first_request(pagefind_page, "**/_pagefind/fragment/*")
+    expect(search("page").first).to_be_visible()
+    assert len(requests) > 1
+    assert not [text for text in warnings if "Pagefind is not available" in text]
+
+
+@pytest.mark.parametrize("is_available", [True, False])
+@pytest.mark.parametrize("path", [f"{NESTED_PAGE}.html", "search.html"])
+def test_pagefind_loads_sphinx_index_only_if_needed(pagefind_page, path, is_available):
+    page = pagefind_page
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    if not is_available:
+        page.route("**/_pagefind/**", lambda route: route.abort())
+    if path == "search.html":
+        page.goto(f"{path}?q=admonitions")
+    else:
+        page.goto(path)
+        page.keyboard.press("ControlOrMeta+k")
+        page.keyboard.type("admonitions")
+    link = page.locator("#search-results .search > li > a").first
+    expect(link).to_be_visible()
+    count = len([url for url in requests if url.endswith("searchindex.js")])
+    assert count == (0 if is_available else 1)
+    link.click()
+    page.wait_for_url("**/examples/admonitions.html*")
+
+
+def test_pagefind_loads_again_after_failing(pagefind_page):
+    page = pagefind_page
+    requests = fail_first_request(page, "**/_pagefind/pagefind-entry.json*")
+    page.goto(f"{NESTED_PAGE}.html")
+    page.keyboard.press("ControlOrMeta+k")
+    with page.expect_console_message(
+        lambda message: "Pagefind is not available" in message.text
+    ):
+        page.keyboard.type("admonitions")
+    page.get_by_role("dialog").get_by_role("searchbox").fill("")
+    page.keyboard.type("get_childern")
+    # Sphinx does not correct words.
+    summary = page.locator("#search-results").get_by_role("status")
+    expect(summary).to_contain_text("Showing results for “get_children”")
+    assert len(requests) > 1
+
+
+def test_pagefind_search_page(pagefind_page):
+    page = pagefind_page
+    page.goto("search.html?q=get_children")
+    results = page.locator("#search-results .search > li > a")
+    expect(results.first).to_have_text("page_demo.Page.get_children")
+    summary = page.locator("#search-results").get_by_role("status")
+    expect(summary).to_contain_text("Search finished")
+    assert_accessible(page)
+    results.first.click()
+    page.wait_for_url("**/examples/autodoc.html#page_demo.Page.get_children")
 
 
 def test_copy_page(copy_page, docs_html):

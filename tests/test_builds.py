@@ -1,6 +1,11 @@
+import gzip
+import json
+
 import pytest
 from bs4 import BeautifulSoup
 from conftest import DOCS_DIR, build
+
+from sphinx_wagtail_theme.search import get_weight
 
 THEME = 'project = "Test"\nhtml_theme = "sphinx_wagtail_theme"\n'
 EXTENSION = 'extensions = ["sphinx_wagtail_theme"]\n'
@@ -32,7 +37,6 @@ def test_ways_to_load_the_theme(make_site, setup):
     assert soup.select_one(".editthispage a")["href"] == GITHUB_URL + "index.rst"
     assert soup.select_one('link[href*="styles/wagtail.css"]')
     assert soup.select_one('script[src*="scripts/wagtail.js"]')
-    assert soup.select_one('head meta[name="readthedocs-addons-api-version"]')
 
 
 def test_defaults(make_site):
@@ -222,3 +226,106 @@ def test_copy_page_menu_with_sphinx_llm(make_site):
 def test_copy_page_menu_is_hidden_by_default(make_site):
     soup = parse(make_site(THEME))
     assert not soup.select(".wagtail-copy-page, .header-article-items__end")
+
+
+PAGEFIND = 'html_theme_options = {"search_engine": "pagefind"}\n'
+API = """
+API
+===
+
+.. py:module:: example
+
+.. py:function:: make_page(title)
+
+   Make a <new> page.
+
+``MY_SETTING``
+--------------
+
+A setting.
+
+Other section
+-------------
+
+Text
+"""
+
+
+def get_search_entries(output):
+    """Return the entries in the search index by URL."""
+    entries = {}
+    for path in (output / "_pagefind/fragment").iterdir():
+        data = gzip.decompress(path.read_bytes())
+        entry = json.loads(data[data.index(b"{") :])
+        entries[entry["meta"]["url"]] = entry
+    return entries
+
+
+@pytest.mark.parametrize(
+    ("builder", "home", "api"),
+    [("html", "index.html", "a/api.html"), ("dirhtml", "./", "a/api/")],
+)
+def test_pagefind(make_site, builder, home, api):
+    files = {"a/api.rst": API, "hidden.rst": ":nosearch:\n:orphan:\n\nHidden\n======\n"}
+    index = "Home\n====\n\n.. toctree::\n\n   a/api\n"
+    output = make_site(THEME + PAGEFIND, index, builder, files)
+    assert parse(output).select_one('script[src*="scripts/search.js"]')
+    for name in ("index", "search"):
+        path = output / name / "index.html"
+        path = path if path.exists() else output / f"{name}.html"
+        soup = BeautifulSoup(path.read_text("utf-8"), "html.parser")
+        assert len(soup.select('script[src*="searchtools.js"]')) == 1
+        assert not soup.select('script[src*="searchindex.js"]')
+    entries = get_search_entries(output)
+    titles = {url: entry["meta"].get("title") for url, entry in entries.items()}
+    names = {url: entry["meta"].get("name") for url, entry in entries.items()}
+    function_url, setting_url = f"{api}#example.make_page", f"{api}#my-setting"
+    assert titles == {home: "Home", api: "API", function_url: None, setting_url: None}
+    assert names == {
+        home: None,
+        api: None,
+        function_url: "make_page",
+        setting_url: "MY_SETTING",
+    }
+    # Pages can be found by the name of the module that they document.
+    assert entries[api]["filters"]["name"] == ["api", "example"]
+    # Words in headings are used to correct misspelled ones.
+    assert entries[api]["filters"]["word"] == ["my_setting", "other", "section"]
+    function = entries[f"{api}#example.make_page"]
+    assert function["meta"]["object"] == "example.make_page"
+    assert function["meta"]["aliases"] == "page"
+    assert function["meta"]["location"] == "API"
+    assert function["meta"]["type"] == "function"
+    assert entries[f"{api}#my-setting"]["meta"]["type"] == "section"
+    assert function["filters"]["name"] == ["example.make_page", "make_page"]
+    assert function["content"].startswith("Make a <new> page.")
+    anchors = [anchor["id"] for anchor in entries[api]["anchors"]]
+    assert {"my-setting", "other-section"} <= set(anchors)
+
+
+def test_pagefind_is_optional(make_site):
+    output = make_site(THEME)
+    assert not parse(output).select('script[src*="scripts/search.js"]')
+    assert not (output / "_pagefind").exists()
+    for name in ("index.html", "search.html"):
+        assert len(parse(output, name).select('script[src*="searchindex.js"]')) == 1
+
+
+def test_unknown_search_engine(make_site):
+    options = 'html_theme_options = {"search_engine": "other"}\n'
+    with pytest.raises(AssertionError, match="Unknown search_engine 'other'"):
+        make_site(THEME + options)
+
+
+def test_pagefind_is_not_installed(make_site):
+    hide = "import sys\nsys.modules['pagefind'] = None\n"
+    with pytest.raises(AssertionError, match=r"sphinx-wagtail-theme\[pagefind\]"):
+        make_site(hide + THEME + PAGEFIND)
+
+
+def test_search_page_weights():
+    weights = {"releases/*": 0.3, "releases/upgrading": 1}
+    assert get_weight("index", weights) == 1
+    assert get_weight("releases/1.0", weights) == 0.3
+    assert get_weight("releases/upgrading", weights) == 1
+    assert get_weight("index", "") == 1

@@ -16,6 +16,8 @@ This is a rewrite of the theme, based on the [PyData Sphinx Theme](https://pydat
 -   Add a link to report an issue with a page
 -   Add a menu to copy or view the Markdown version of a page, for projects that generate it
 -   Add `github_linkcode_resolve()` to link documented Python objects to their source code on GitHub
+-   Show search results while typing
+-   Add an option to search with [Pagefind](https://pagefind.app/), which also finds misspelled words, settings and hooks
 -   Support columns of links in the footer
 -   Support tabs and cards from sphinx-design
 -   Support all options of the PyData Sphinx Theme
@@ -30,6 +32,7 @@ This is a rewrite of the theme, based on the [PyData Sphinx Theme](https://pydat
 ### Removed
 
 -   Drop support for Python < 3.11 and Sphinx < 8.2
+-   Use the search of the theme on Read the Docs, instead of the one of Read the Docs
 -   Remove the link to the source of a page. Add `sourcelink` to `secondary_sidebar_items` to show it
 
 ### Fixed
