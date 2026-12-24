@@ -114,8 +114,11 @@ def test_sidebar_state_persists(open_page):
     expect(menu.get_by_role("link", name="Quotes")).to_be_visible()
 
     button = page.locator("#pst-collapse-sidebar-button")
+    icon = button.locator("svg")
+    position = icon.bounding_box()
     button.click()
     expect(button).to_have_attribute("aria-expanded", "false")
+    assert icon.bounding_box() == position
     # The state is saved shortly after the button changes.
     page.wait_for_function(
         "localStorage.getItem('sphinx-wagtail:sidebar-collapsed') === 'true'"

@@ -263,6 +263,7 @@ nav.bd-links li > a:hover,
   bottom: 0;
   gap: 0.5rem;
   width: 100%;
+  height: 2rem;
   padding: 0.25rem 0.65rem;
   color: var(--pst-color-text-muted);
 }
@@ -282,14 +283,24 @@ nav.bd-links li > a:hover,
 }
 
 .bd-sidebar-primary.pst-squeeze {
+  --pst-sidebar-primary-width: 4.3rem;
   scrollbar-gutter: auto;
 }
 
+.bd-sidebar-primary #pst-collapse-sidebar-button .pst-collapse-sidebar-label {
+  white-space: nowrap;
+}
+
+/* The width of the icon and the padding of the button. */
 .bd-sidebar-primary.pst-squeeze #pst-collapse-sidebar-button {
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
+  width: 2.3rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Wait for the parent theme's animation, to not cut off the label. */
+  .bd-sidebar-primary.pst-squeeze #pst-collapse-sidebar-button {
+    transition: width 0s 0.4s;
+  }
 }
 
 .bd-sidebar-primary.pst-squeeze #pst-collapse-sidebar-button .pst-icon {
