@@ -1,11 +1,3 @@
-.. BADGES_START
-
-.. image:: https://github.com/wagtail/sphinx_wagtail_theme/workflows/CI/badge.svg
-   :alt: CI
-   :target: https://github.com/wagtail/sphinx_wagtail_theme/actions?query=workflow%3ACI
-
-.. BADGES_END
-
 Welcome to "Sphinx Wagtail theme" documentation!
 ================================================
 
@@ -20,6 +12,7 @@ theme looks like, checkout our :doc:`examples <examples/index>`.
    installation
    usage
    customizing
+   upgrading
    development
    examples/index
    contributing

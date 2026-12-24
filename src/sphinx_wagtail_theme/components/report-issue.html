@@ -1,0 +1,6 @@
+{# Link from the `report_issue_url` option. #}
+{%- if wagtail_report_issue_url %}
+<div class="tocsection reportissue">
+  <a href="{{ wagtail_report_issue_url|e }}"><i class="fa-regular fa-circle-dot"></i> {{ _('Report an issue') }}</a>
+</div>
+{%- endif %}

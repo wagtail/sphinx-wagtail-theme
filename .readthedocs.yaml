@@ -2,18 +2,15 @@ version: 2
 
 sphinx:
   configuration: docs/conf.py
+  fail_on_warning: true
+
+formats: all
 
 build:
   os: ubuntu-lts-latest
   tools:
-    python: latest
-    nodejs: latest
+    python: '3.14'
   jobs:
-    post_install:
-      - make install-frontend
-    pre_build:
-      - make frontend
-
-python:
-  install:
-    - requirements: docs/requirements.txt
+    install:
+      - python -m pip install --upgrade pip
+      - python -m pip install . --group docs

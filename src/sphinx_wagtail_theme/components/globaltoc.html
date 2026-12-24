@@ -1,0 +1,91 @@
+{# The page tree of the whole site, in the primary sidebar. #}
+{# These scripts are inline to restore the state before the browser shows the sidebar. #}
+<script data-cfasync="false">
+  (() => {
+    const sidebar = document.getElementById('pst-primary-sidebar');
+    const button = document.getElementById('pst-collapse-sidebar-button');
+    if (!sidebar || !button) return;
+
+    button.addEventListener('click', () => {
+      // Wait for the parent theme's listener.
+      setTimeout(() => {
+        const isCollapsed = sidebar.classList.contains('pst-squeeze');
+        localStorage.setItem('sphinx-wagtail:sidebar-collapsed', isCollapsed);
+      });
+    });
+
+    const isWide = window.matchMedia('(min-width: 960px)').matches;
+    if (!isWide || localStorage.getItem('sphinx-wagtail:sidebar-collapsed') !== 'true') return;
+    // Like the parent theme, keep the width of the contents while the sidebar expands.
+    const items = sidebar.querySelector('.sidebar-primary-items__start');
+    items.style.width = `${items.getBoundingClientRect().width}px`;
+    sidebar.classList.add('pst-squeeze');
+    button.setAttribute('aria-expanded', 'false');
+    sidebar.getAnimations({ subtree: true }).forEach((animation) => animation.finish());
+  })();
+</script>
+<nav class="bd-docs-nav bd-links" aria-label="{{ _('Main menu') }}">
+  <div class="wagtail-menu-filter pst-js-only">
+    <label class="bd-search d-flex align-items-center">
+      <i class="fa-solid fa-filter"></i>
+      <input type="search" class="form-control" autocomplete="off" placeholder="{{ _('Filter pages') }}" aria-label="{{ _('Filter pages') }}" aria-keyshortcuts="Control+/ Meta+/">
+      <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">/</kbd></span>
+    </label>
+    <p role="status" data-empty="{{ _('No matching pages') }}"></p>
+  </div>
+  <script data-cfasync="false">
+    (() => {
+      const key = 'sphinx-wagtail:menu-state';
+      const state = JSON.parse(sessionStorage.getItem(key) || '{}');
+      const menu = document.currentScript.closest('.bd-docs-nav');
+      const sidebar = document.getElementById('pst-primary-sidebar');
+      const items = new Map();
+
+      // The browser may show the menu before it is complete, so restore each item as it is added.
+      const restoreItems = () => {
+        menu.querySelectorAll('li > a + details').forEach((details) => {
+          if (items.has(details)) return;
+          const path = details.previousElementSibling.pathname.replace(/index\.html$/, '');
+          items.set(details, path);
+          // Always show where the current page is.
+          if (path in state && !details.parentElement.classList.contains('current')) {
+            details.open = state[path];
+          }
+        });
+      };
+      const observer = new MutationObserver(restoreItems);
+      observer.observe(menu, { childList: true, subtree: true });
+
+      // The parent theme stores the scroll position, but only restores it once the page is loaded.
+      const scrollTop = parseInt(sessionStorage.getItem('sidebar-scroll-top'), 10);
+      if (sidebar && scrollTop > 0) {
+        // Make room to scroll before the items are added.
+        menu.style.minHeight = `${scrollTop + sidebar.clientHeight}px`;
+        sidebar.scrollTop = scrollTop;
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        observer.disconnect();
+        restoreItems();
+        menu.style.minHeight = '';
+      });
+
+      window.addEventListener('pagehide', () => {
+        items.forEach((path, details) => {
+          // The filter opens items temporarily, and keeps their state here.
+          state[path] = JSON.parse(details.dataset.open ?? details.open);
+        });
+        sessionStorage.setItem(key, JSON.stringify(state));
+      });
+    })();
+  </script>
+  <div class="bd-toc-item navbar-nav">
+    {{- generate_main_menu(
+      show_nav_level=theme_show_nav_level | int,
+      maxdepth=theme_navigation_depth | int,
+      collapse=theme_collapse_navigation | tobool,
+      includehidden=theme_sidebar_includehidden | tobool,
+      titles_only=True
+    ) -}}
+  </div>
+</nav>

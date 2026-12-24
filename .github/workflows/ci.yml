@@ -7,45 +7,68 @@ on:
   pull_request:
   workflow_call:
 
-jobs:
-  qa:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: 'pip'
-      - run: npm ci
-      - run: make lint-frontend
-      - run: make frontend
-      - run: make install-python
-      - run: make lint-python
-      - run: make test
+permissions:
+  contents: read
 
-  visual-regression-tests:
-    needs: qa
+jobs:
+  lint:
     runs-on: ubuntu-latest
-    env:
-      PERCY_TOKEN: ${{ secrets.PERCY_TOKEN }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-      - uses: actions/setup-python@v5
+          python-version: '3.14'
+      - uses: extractions/setup-just@v4
+      - run: just lint
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: '3.12'
-      - uses: browser-actions/setup-firefox@v1
-      - run: make install-python
-      - run: npm ci
-      # Check against the dist version of the frontend, as it would be appear when deployed
-      - run: make frontend-dist
-      - run: make docs
-      - name: Percy Test
-        run: make test-visual-regression
+          python-version: ${{ matrix.python }}
+      - run: uv run pytest -n auto -m "not browser"
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: '3.14'
+      - uses: extractions/setup-just@v4
+      - run: uv run playwright install --with-deps --only-shell chromium
+      - run: mkdir screenshots
+      - run: just test -m browser
+        env:
+          SCREENSHOTS_DIR: ${{ github.workspace }}/screenshots
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots
+          path: screenshots
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: '3.14'
+      - uses: extractions/setup-just@v4
+      - run: just build
+      - name: Build a site with the wheel in a clean environment
+        run: |
+          uv venv "$RUNNER_TEMP/venv"
+          uv pip install --python "$RUNNER_TEMP/venv" dist/*.whl
+          mkdir "$RUNNER_TEMP/site"
+          cd "$RUNNER_TEMP/site"
+          echo 'html_theme = "sphinx_wagtail_theme"' > conf.py
+          printf 'Home\n====\n' > index.rst
+          "$RUNNER_TEMP/venv/bin/python" -m sphinx --fail-on-warning . _build
+          test -f _build/_static/styles/wagtail.css

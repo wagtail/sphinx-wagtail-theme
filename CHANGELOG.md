@@ -4,6 +4,37 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+This is a rewrite of the theme, based on the [PyData Sphinx Theme](https://pydata-sphinx-theme.readthedocs.io/). See the [upgrade guide](https://sphinx-wagtail-theme.readthedocs.io/en/latest/upgrading.html).
+
+### Added
+
+-   Show up to five levels of pages in the main menu
+-   Remember the state of the sidebar and its menu between pages
+-   Add a box to filter the pages in the main menu
+-   Highlight the current section in the page contents, and keep it in view
+-   Add a link to the GitHub repository in the header (#316)
+-   Add a link to report an issue with a page
+-   Add a menu to copy or view the Markdown version of a page, for projects that generate it
+-   Add `github_linkcode_resolve()` to link documented Python objects to their source code on GitHub
+-   Show search results while typing
+-   Add an option to search with [Pagefind](https://pagefind.app/), which also finds misspelled words, settings and hooks
+-   Support columns of links in the footer
+-   Support tabs and cards from sphinx-design
+-   Support all options of the PyData Sphinx Theme
+
+### Changed
+
+-   Match the layout, headings and navigation of the redesigned [Wagtail user guide](https://guide.wagtail.org/)
+-   Limit the width of the content (#318)
+-   Use Bootstrap 5 instead of Bootstrap 4 (#254)
+-   Package the theme with `pyproject.toml` and Flit, without a Node.js build step (#134)
+
+### Removed
+
+-   Drop support for Python < 3.11 and Sphinx < 8.2
+-   Use the search of the theme on Read the Docs, instead of the one of Read the Docs
+-   Remove the link to the source of a page. Add `sourcelink` to `secondary_sidebar_items` to show it
+
 ### Fixed
 
 -   Fix duplicate banner landmark by replacing inner `<header>` with `<div>` (accessibility)

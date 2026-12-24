@@ -1,0 +1,10 @@
+{# Links from the `header_links` option. #}
+{%- if wagtail_header_links %}
+<nav aria-label="{{ _('Header') }}">
+  <ul class="bd-navbar-elements navbar-nav">
+    {%- for link in wagtail_header_links %}
+    <li class="nav-item"><a class="nav-link" href="{{ link.url|e }}">{{ link.text|e }}</a></li>
+    {%- endfor %}
+  </ul>
+</nav>
+{%- endif %}

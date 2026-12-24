@@ -1,18 +1,28 @@
-import os
 import sys
+from pathlib import Path
 
 import sphinx_wagtail_theme
+from sphinx_wagtail_theme.linkcode import github_linkcode_resolve
 
-sys.path.insert(0, os.path.abspath(".."))
+# For the module used in examples/autodoc.md
+sys.path.insert(0, str(Path(__file__).parent / "_ext"))
 
 extensions = [
     "sphinx.ext.autodoc",
-    "sphinx.ext.viewcode",
+    "sphinx.ext.linkcode",
     "sphinx_wagtail_theme",
     "myst_parser",
-    "sphinx_llms_txt",
+    "sphinx_design",
+    "sphinx_llm.txt",
 ]
-templates_path = ["_templates"]
+linkcode_resolve = github_linkcode_resolve(
+    "https://github.com/wagtail/sphinx-wagtail-theme",
+    packages=["page_demo"],
+    source_dir="docs/_ext",
+)
+myst_enable_extensions = ["colon_fence"]
+# Content that sphinx-markdown-builder does not support, such as tabs and cards.
+llms_txt_suppress_unknown_node_warnings = True
 source_suffix = {
     ".rst": "restructuredtext",
     ".txt": "markdown",
@@ -27,13 +37,20 @@ version = sphinx_wagtail_theme.__version__
 # The full version, including alpha/beta/rc tags.
 release = sphinx_wagtail_theme.__version__
 language = "en"
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "requirements.txt"]
+# The EPUB builder does not recognise .ico files.
+suppress_warnings = ["epub.unknown_project_files"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 # If true, `todo` and `todoList` produce output, else they produce nothing.
 todo_include_todos = False
 today_fmt = "%Y-%m-%d %H:%M"
 
 # -- Options for HTML output -------------------------------------------
 html_theme = "sphinx_wagtail_theme"
+html_theme_options = {
+    "project_name": "Sphinx Wagtail Theme",
+    "github_url": "https://github.com/wagtail/sphinx-wagtail-theme/blob/main/docs/",
+    "search_engine": "pagefind",
+}
 html_show_sphinx = True
 html_static_path = []
 html_favicon = "favicon.ico"

@@ -1,0 +1,26 @@
+name: Parent theme pre-release
+
+# Test with the latest pre-release of pydata-sphinx-theme, to find out about breaking
+# changes before we raise the version limit in pyproject.toml.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: '3.14'
+      - run: uv sync
+      # Install separately, and without syncing afterwards, to go over the version limit.
+      - run: uv pip install --upgrade --prerelease allow pydata-sphinx-theme
+      - run: uv run --no-sync playwright install --with-deps --only-shell chromium
+      - run: uv run --no-sync pytest -n auto

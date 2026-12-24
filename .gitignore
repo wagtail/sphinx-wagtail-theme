@@ -8,12 +8,9 @@
 /.conda-*
 /.venv
 /Pipfile*
-/yarn-error.log
-bower_components/
 dist/
 docs/_build
 node_modules/
-npm-debug.log
 /.vscode
 
 /build/*
@@ -22,5 +19,3 @@ venv/
 env/
 .env/
 .python-version
-
-geckodriver.log

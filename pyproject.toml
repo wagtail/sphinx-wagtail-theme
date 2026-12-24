@@ -1,0 +1,83 @@
+[build-system]
+requires = ["flit_core>=4,<5"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "sphinx-wagtail-theme"
+version = "7.0.0.dev0"
+description = "The Sphinx theme used for Wagtail's documentation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Wagtail core team and contributors", email = "hello@wagtail.org" }]
+keywords = ["sphinx", "theme", "wagtail", "documentation"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Framework :: Sphinx",
+    "Framework :: Sphinx :: Theme",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Documentation",
+    "Topic :: Software Development :: Documentation",
+]
+dependencies = [
+    "sphinx>=8.2",
+    # Releases of pydata-sphinx-theme can change templates and styles that we
+    # build on, so each new minor version needs to be adopted deliberately.
+    "pydata-sphinx-theme>=0.25,<0.26",
+    "sphinx-copybutton",
+]
+
+[project.optional-dependencies]
+# New minor versions can change the ranking of results.
+pagefind = ["pagefind[bin]>=1.6,<1.7"]
+
+[project.urls]
+Homepage = "https://github.com/wagtail/sphinx-wagtail-theme"
+Documentation = "https://sphinx-wagtail-theme.readthedocs.io/"
+Changelog = "https://github.com/wagtail/sphinx-wagtail-theme/blob/main/CHANGELOG.md"
+Issues = "https://github.com/wagtail/sphinx-wagtail-theme/issues"
+
+[project.entry-points."sphinx.html_themes"]
+sphinx_wagtail_theme = "sphinx_wagtail_theme"
+
+[dependency-groups]
+docs = [
+    "myst-parser",
+    "pagefind[bin]>=1.6,<1.7",
+    "sphinx-autobuild",
+    "sphinx-design",
+    "sphinx-llm>=1.1",
+]
+test = [
+    "axe-playwright-python",
+    "filelock",
+    "playwright",
+    "pytest",
+    "pytest-xdist",
+    { include-group = "docs" },
+]
+lint = ["ruff"]
+dev = [
+    { include-group = "docs" },
+    { include-group = "lint" },
+    { include-group = "test" },
+]
+
+[tool.ruff]
+# The examples in the docs are formatted by hand.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+extend-select = ["B", "I", "UP"]
+
+[tool.pytest.ini_options]
+addopts = ["-ra", "--strict-markers"]
+testpaths = ["tests"]
+markers = ["browser: tests that need a Playwright browser"]
