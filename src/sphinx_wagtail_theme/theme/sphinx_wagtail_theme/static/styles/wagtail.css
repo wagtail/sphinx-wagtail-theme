@@ -1,4 +1,4 @@
-/* These match the user guide at https://guide.wagtail.org/. */
+/* Based on the user guide at https://guide.wagtail.org/, with purple as the main color. */
 html {
   --pst-breadcrumb-divider: '/';
   --pst-font-size-h2: 1.75rem;
@@ -12,40 +12,45 @@ html {
 /* The parent theme sets colors on html[data-theme='light'] and html[data-theme='dark'],
  * so :root is not specific enough to override them. */
 html[data-theme='light'] {
-  --pst-color-primary: #006565;
+  --pst-color-primary: #4b3a9b;
   --pst-color-primary-text: #fff;
-  --pst-color-primary-bg: #dcf2ef;
-  --pst-color-secondary: #2e1f5e;
+  --pst-color-primary-bg: #e0d9f5;
+  --pst-color-primary-highlight: #2e1f5e;
+  --pst-color-secondary: #006565;
   --pst-color-secondary-text: #fff;
-  --pst-color-secondary-bg: #e6e3f1;
+  --pst-color-secondary-bg: #dcf2ef;
+  --pst-color-secondary-highlight: #004b4b;
   --pst-color-accent: #174fb1;
-  --pst-color-link-higher-contrast: #006565;
+  --pst-color-link-higher-contrast: #2e1f5e;
   --pst-color-inline-code: #a3195b;
   --pst-color-text-base: #262626;
   --pst-color-text-muted: #525e68;
-  --pst-color-background: #fcfdfe;
-  --pst-color-surface: #f7f9fa;
-  --pst-color-border: #dce2e5;
-  --pst-color-table-row-hover-bg: #dcf2ef;
+  --pst-color-background: #fdfcff;
+  --pst-color-surface: #f4f1fb;
+  --pst-color-border: #dcd6ec;
+  --pst-color-table-row-hover-bg: #e0d9f5;
 }
 
 html[data-theme='dark'] {
-  --pst-color-primary: #80d7d8;
-  --pst-color-primary-text: #202020;
-  --pst-color-primary-bg: #184648;
-  --pst-color-secondary: #c4b8f0;
-  --pst-color-secondary-text: #202020;
-  --pst-color-secondary-bg: #3a2a72;
+  --pst-color-primary: #c4b8f0;
+  --pst-color-primary-text: #150f29;
+  --pst-color-primary-bg: #4f3d91;
+  --pst-color-primary-highlight: #a99ae6;
+  --pst-color-secondary: #80d7d8;
+  --pst-color-secondary-text: #150f29;
+  --pst-color-secondary-bg: #184648;
+  --pst-color-secondary-highlight: #5cc4c6;
+  --pst-color-secondary-highlight-text: #150f29;
   --pst-color-accent: #96caff;
-  --pst-color-link-higher-contrast: #80d7d8;
+  --pst-color-link-higher-contrast: #c4b8f0;
   --pst-color-inline-code: #ff9db0;
   --pst-color-text-base: #f5f3f8;
-  --pst-color-text-muted: #c2caca;
-  --pst-color-background: #262626;
-  --pst-color-on-background: #262626;
-  --pst-color-surface: #202020;
-  --pst-color-border: #484848;
-  --pst-color-table-row-hover-bg: #184648;
+  --pst-color-text-muted: #c9c4d8;
+  --pst-color-background: #1c1535;
+  --pst-color-on-background: #1c1535;
+  --pst-color-surface: #150f29;
+  --pst-color-border: #483c73;
+  --pst-color-table-row-hover-bg: #4f3d91;
 }
 
 /* Avoid a layout shift between short and long pages. */
@@ -344,6 +349,13 @@ nav.bd-links li > a:hover,
   color: var(--pst-color-primary);
 }
 
+html[data-theme='dark'] :is(
+  nav.bd-links .current > a[aria-current],
+  .page-toc .toc-entry a.nav-link:is(.active, [aria-current='true'])
+) {
+  color: var(--pst-color-text-base);
+}
+
 .page-toc .nav-link code {
   padding: 0;
   border: 0;
@@ -471,7 +483,7 @@ pre {
 }
 
 html[data-theme='dark'] .bd-footer {
-  background-color: #000;
+  background-color: #0d081c;
 }
 
 .bd-footer .bd-footer__inner {
