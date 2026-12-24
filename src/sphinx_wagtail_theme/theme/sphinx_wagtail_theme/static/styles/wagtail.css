@@ -499,6 +499,74 @@ ul.bd-breadcrumbs li.breadcrumb-item:not(:last-child)::after {
   }
 }
 
+/* Menu to copy the page */
+.bd-header-article .header-article__inner {
+  display: flex;
+  gap: 1rem;
+}
+
+.bd-header-article .header-article-items__start {
+  min-width: 0;
+}
+
+.bd-header-article .header-article-items__end {
+  flex-shrink: 0;
+}
+
+.wagtail-copy-page {
+  display: flex;
+  border: 1px solid var(--pst-color-border);
+  border-radius: 0.375rem;
+}
+
+.wagtail-copy-page .btn {
+  /* Otherwise, the border of pressed buttons has the color of the text. */
+  --bs-btn-active-border-color: var(--pst-color-border);
+  --bs-btn-active-color: var(--pst-color-text-base);
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 0.3125rem 0 0 0.3125rem;
+  color: var(--pst-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.wagtail-copy-page .dropdown-toggle {
+  border-inline-start: 1px solid var(--pst-color-border);
+  border-radius: 0 0.3125rem 0.3125rem 0;
+}
+
+.wagtail-copy-page .dropdown-toggle::after {
+  margin: 0;
+}
+
+.wagtail-copy-page .btn:is(:hover, .show) {
+  background-color: color-mix(in srgb, var(--pst-color-primary) 16%, transparent);
+  color: var(--pst-color-text-base);
+}
+
+.wagtail-copy-page .btn:focus-visible {
+  z-index: 1;
+}
+
+.wagtail-copy-page .dropdown-menu {
+  border-color: var(--pst-color-border);
+  background-color: var(--pst-color-on-background);
+  font-size: 0.875rem;
+}
+
+.wagtail-copy-page .dropdown-item {
+  color: var(--pst-color-text-base);
+  text-decoration: none;
+}
+
+.wagtail-copy-page .dropdown-item:is(:hover, :focus, :active) {
+  background-color: var(--pst-color-primary-bg);
+  color: var(--pst-color-text-base);
+}
+
 /* Article */
 .admonition,
 div.admonition,

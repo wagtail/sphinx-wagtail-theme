@@ -12,9 +12,11 @@ extensions = [
     "sphinx_wagtail_theme",
     "myst_parser",
     "sphinx_design",
-    "sphinx_llms_txt",
+    "sphinx_llm.txt",
 ]
 myst_enable_extensions = ["colon_fence"]
+# Content that sphinx-markdown-builder does not support, such as tabs and cards.
+llms_txt_suppress_unknown_node_warnings = True
 source_suffix = {
     ".rst": "restructuredtext",
     ".txt": "markdown",

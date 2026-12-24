@@ -9,7 +9,7 @@ so ``setup()`` also runs for EPUB and LaTeX builds, where the parent cannot work
 from importlib.metadata import version
 from pathlib import Path
 
-from . import navigation, options
+from . import copy_page, navigation, options
 
 __version__ = version("sphinx-wagtail-theme")
 
@@ -56,6 +56,7 @@ def update_page_context(app, pagename, templatename, context, doctree):
         # Not in a template block, as projects may override those without `super()`.
         context["metatags"] = context.get("metatags", "") + READTHEDOCS_META_TAG
         options.update_page_context(context)
+        copy_page.update_page_context(context)
         navigation.update_page_context(context)
 
 

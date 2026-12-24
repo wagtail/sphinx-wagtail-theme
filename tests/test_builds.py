@@ -156,3 +156,69 @@ def test_main_menu_has_five_levels_with_labelled_toggles(docs_html):
         "Subpages of Child",
         "Subpages of Grandchild",
     ]
+
+
+MARKDOWN_LINKS = """
+def add_links(app, pagename, templatename, context, doctree):
+    if pagename != "other":
+        context["metatags"] = (
+            '<link rel="alternate" type="text/markdown" href="page.html.md">'
+            '<link rel="describedby" href="llms.txt">'
+        )
+
+def setup(app):
+    app.connect("html-page-context", add_links)
+"""
+
+
+def get_copy_page_items(soup):
+    items = soup.select(".wagtail-copy-page .dropdown-item")
+    return {item.get_text(): item.get("href") for item in items}
+
+
+def test_copy_page_menu(make_site):
+    options = {
+        "copy_page_prompt_url": "prompt.txt",
+        "copy_page_links": "Skills|https://example.com/skills",
+    }
+    output = make_site(
+        THEME + f"html_theme_options = {options}\n" + MARKDOWN_LINKS,
+        files={
+            "folder/page.rst": ":orphan:\n\nPage\n====\n",
+            "other.rst": ":orphan:\n\nOther\n=====\n",
+        },
+    )
+    soup = parse(output, "folder/page.html")
+    assert get_copy_page_items(soup) == {
+        "Copy Markdown link": None,
+        "View page Markdown": "page.html.md",
+        "View llms.txt": "llms.txt",
+        "Copy prompt": None,
+        "Skills": "https://example.com/skills",
+    }
+    urls = [
+        button["data-copy-text"]
+        for button in soup.select(".wagtail-copy-page [data-copy-text]")
+    ]
+    assert urls == ["page.html.md", "../prompt.txt"]
+    # Pages without a Markdown version.
+    soup = parse(output, "other.html")
+    assert not soup.select(".wagtail-copy-page, .header-article-items__end")
+
+
+def test_copy_page_menu_with_sphinx_llm(make_site):
+    extensions = 'extensions = ["sphinx_wagtail_theme", "sphinx_llm.txt"]\n'
+    output = make_site(THEME + extensions)
+    items = get_copy_page_items(parse(output))
+    assert items == {
+        "Copy Markdown link": None,
+        "View page Markdown": "index.html.md",
+        "View llms.txt": "llms.txt",
+    }
+    assert (output / "index.html.md").exists()
+    assert (output / "llms.txt").exists()
+
+
+def test_copy_page_menu_is_hidden_by_default(make_site):
+    soup = parse(make_site(THEME))
+    assert not soup.select(".wagtail-copy-page, .header-article-items__end")

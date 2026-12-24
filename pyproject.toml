@@ -48,7 +48,7 @@ docs = [
     "myst-parser",
     "sphinx-autobuild",
     "sphinx-design",
-    "sphinx-llms-txt",
+    "sphinx-llm>=1.1",
 ]
 test = [
     "axe-playwright-python",

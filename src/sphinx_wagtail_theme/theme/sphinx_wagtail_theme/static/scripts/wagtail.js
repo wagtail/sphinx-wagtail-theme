@@ -159,3 +159,57 @@ const initPageContents = (nav) => {
 };
 
 document.querySelectorAll('#pst-page-toc-nav').forEach(initPageContents);
+
+/**
+ * Copy the Markdown version of the page, its URL, or a prompt.
+ */
+const fetchText = async (url) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${response.status} ${url}`);
+  return response.text();
+};
+
+const copyText = async (url) => {
+  if (!window.ClipboardItem) {
+    await navigator.clipboard.writeText(await fetchText(url));
+    return;
+  }
+  // Safari only allows copying right after a click, so pass a promise for the text.
+  const text = fetchText(url).then((data) => new Blob([data], { type: 'text/plain' }));
+  await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text })]);
+};
+
+const initCopyPage = (container) => {
+  const label = container.querySelector('.wagtail-copy-page__label');
+  const status = container.querySelector('[role="status"]');
+  const labelText = label.textContent;
+  let timeout;
+
+  const showMessage = (message) => {
+    clearTimeout(timeout);
+    // Avoid a layout shift.
+    label.style.minWidth ||= `${label.getBoundingClientRect().width}px`;
+    label.textContent = message;
+    status.textContent = message;
+    timeout = setTimeout(() => {
+      label.textContent = labelText;
+      status.textContent = '';
+    }, 2000);
+  };
+
+  container.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-copy-text], [data-copy-url]');
+    if (!button) return;
+    const { copyText: textUrl, copyUrl } = button.dataset;
+    try {
+      if (textUrl) await copyText(textUrl);
+      else await navigator.clipboard.writeText(new URL(copyUrl, window.location.href).href);
+      showMessage(container.dataset.copied);
+    } catch (error) {
+      console.error(error);
+      showMessage(container.dataset.failed);
+    }
+  });
+};
+
+document.querySelectorAll('.wagtail-copy-page').forEach(initCopyPage);

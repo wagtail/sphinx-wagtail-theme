@@ -70,6 +70,34 @@ this also adds a link to the source of the page:
        ]
    )
 
+Copy Page Menu
+--------------
+
+Pages that have a Markdown version, for example to use with AI tools, show a menu to copy
+the page as Markdown, copy its link, or view it. This theme does not generate the Markdown.
+To do that, install `sphinx-llm <https://pypi.org/project/sphinx-llm/>`_ and add it to your
+extensions:
+
+.. code-block:: python
+
+   extensions = ["sphinx_wagtail_theme", "sphinx_llm.txt"]
+
+You can configure it with any of its own settings. Other extensions also work, if they add
+a ``<link rel="alternate" type="text/markdown">`` tag to the ``metatags`` of each page.
+
+To add more items to the menu, use these options:
+
+.. code-block:: python
+
+   html_theme_options = dict(
+       # A text file with a prompt to copy. The path is relative to the root of
+       # the built docs, for example for a file in a folder of html_extra_path.
+       copy_page_prompt_url = "prompt.txt",
+       copy_page_links = "Agent skills|https://example.com/skills",
+   )
+
+To hide the menu, set ``article_header_end`` to an empty list.
+
 Header & Footer Links
 ---------------------
 

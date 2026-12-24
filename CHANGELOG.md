@@ -14,6 +14,7 @@ This is a rewrite of the theme, based on the [PyData Sphinx Theme](https://pydat
 -   Highlight the current section in the page contents, and keep it in view
 -   Add a link to the GitHub repository in the header (#316)
 -   Add a link to report an issue with a page
+-   Add a menu to copy or view the Markdown version of a page, for projects that generate it
 -   Support columns of links in the footer
 -   Support tabs and cards from sphinx-design
 -   Support all options of the PyData Sphinx Theme

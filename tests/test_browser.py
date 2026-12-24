@@ -2,6 +2,9 @@
 
 import os
 import re
+import threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
@@ -409,3 +412,66 @@ def test_color_mode_with_keyboard(open_page):
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
     page.reload()
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+
+
+class Server(ThreadingHTTPServer):
+    # The default is too low for all files that a page loads at once.
+    request_queue_size = 128
+
+
+@pytest.fixture
+def copy_page(browser, docs_html):
+    """A page on a server, as browsers do not allow fetching from file URLs."""
+    handler = partial(SimpleHTTPRequestHandler, directory=docs_html)
+    with Server(("localhost", 0), handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = f"http://localhost:{server.server_port}"
+        context = browser.new_context(
+            viewport=VIEWPORTS["desktop"],
+            base_url=url,
+            permissions=["clipboard-read", "clipboard-write"],
+        )
+        page = context.new_page()
+        page.goto("/examples/headings.html")
+        yield page
+        context.close()
+        server.shutdown()
+
+
+def test_copy_page(copy_page, docs_html):
+    menu = copy_page.get_by_role("group", name="Copy page")
+    menu.get_by_role("button", name="Copy page").click()
+    expect(menu.get_by_role("status")).to_have_text("Copied")
+    markdown = (docs_html / "examples/headings.html.md").read_text()
+    assert copy_page.evaluate("navigator.clipboard.readText()") == markdown
+
+
+def test_copy_markdown_link(copy_page):
+    menu = copy_page.get_by_role("group", name="Copy page")
+    menu.get_by_role("button", name="More options").click()
+    menu.get_by_role("button", name="Copy Markdown link").click()
+    expect(menu.get_by_role("status")).to_have_text("Copied")
+    url = copy_page.evaluate("navigator.clipboard.readText()")
+    assert url == f"{copy_page.url}.md"
+
+
+def test_copy_page_failure(copy_page):
+    copy_page.route("**/*.md", lambda route: route.fulfill(status=404))
+    menu = copy_page.get_by_role("group", name="Copy page")
+    menu.get_by_role("button", name="Copy page").click()
+    expect(menu.get_by_role("status")).to_have_text("Copy failed")
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("viewport", VIEWPORTS)
+def test_copy_page_menu_with_keyboard(open_page, viewport, mode):
+    page = open_page("examples/headings", viewport, mode)
+    toggle = page.get_by_role("button", name="More options")
+    toggle.focus()
+    page.keyboard.press("Enter")
+    link = page.get_by_role("link", name="View page Markdown")
+    expect(link).to_be_in_viewport(ratio=1)
+    assert_accessible(page)
+    page.keyboard.press("Escape")
+    expect(link).to_be_hidden()
+    expect(toggle).to_be_focused()

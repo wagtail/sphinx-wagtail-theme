@@ -1,0 +1,24 @@
+{# Menu to copy or view the Markdown version of the page, see copy_page.py. #}
+{%- if wagtail_copy_page %}
+<div class="wagtail-copy-page dropdown pst-js-only" role="group" aria-label="{{ _('Copy page') }}" data-copied="{{ _('Copied') }}" data-failed="{{ _('Copy failed') }}">
+  <button type="button" class="btn" data-copy-text="{{ wagtail_copy_page.markdown|e }}">
+    <i class="fa-regular fa-copy"></i>
+    <span class="wagtail-copy-page__label">{{ _('Copy page') }}</span>
+  </button>
+  <button type="button" class="btn dropdown-toggle" aria-label="{{ _('More options') }}" aria-expanded="false" data-bs-toggle="dropdown"></button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item" data-copy-url="{{ wagtail_copy_page.markdown|e }}">{{ _('Copy Markdown link') }}</button></li>
+    <li><a class="dropdown-item" href="{{ wagtail_copy_page.markdown|e }}">{{ _('View page Markdown') }}</a></li>
+    {%- if wagtail_copy_page.llms_txt %}
+    <li><a class="dropdown-item" href="{{ wagtail_copy_page.llms_txt|e }}">{{ _('View llms.txt') }}</a></li>
+    {%- endif %}
+    {%- if wagtail_copy_page.prompt %}
+    <li><button type="button" class="dropdown-item" data-copy-text="{{ wagtail_copy_page.prompt|e }}">{{ _('Copy prompt') }}</button></li>
+    {%- endif %}
+    {%- for link in wagtail_copy_page.links %}
+    <li><a class="dropdown-item" href="{{ link.url|e }}">{{ link.text|e }}</a></li>
+    {%- endfor %}
+  </ul>
+  <span class="visually-hidden" role="status"></span>
+</div>
+{%- endif %}
