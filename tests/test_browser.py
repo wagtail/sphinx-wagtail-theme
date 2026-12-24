@@ -230,6 +230,22 @@ def test_main_menu_shows_current_page(open_page):
     expect(current).to_have_text("Great-grandchild")
 
 
+@pytest.mark.parametrize("width", [1200, 1920, 2560])
+def test_sidebars_are_at_the_edges_of_the_screen(open_page, width):
+    page = open_page("customizing")
+    page.set_viewport_size({"width": width, "height": 900})
+    left = page.locator("#pst-primary-sidebar").bounding_box()
+    article = page.locator(".bd-article-container").bounding_box()
+    right = page.locator("#pst-secondary-sidebar").bounding_box()
+    # The width without the scrollbar of the page.
+    page_width = page.evaluate("document.body.getBoundingClientRect().width")
+    assert left["x"] == 0
+    assert right["x"] + right["width"] == pytest.approx(page_width, abs=1)
+    space_before = article["x"] - (left["x"] + left["width"])
+    space_after = right["x"] - (article["x"] + article["width"])
+    assert space_before == pytest.approx(space_after, abs=1)
+
+
 @pytest.fixture
 def long_page(open_page, make_site):
     """A page with contents that do not fit the sidebar, and a section that collapses."""

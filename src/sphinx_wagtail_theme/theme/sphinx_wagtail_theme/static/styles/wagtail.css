@@ -82,9 +82,13 @@ nav.bd-links ul ul {
   }
 }
 
-/* Keep the sidebar at the edge of the screen. */
+/* Keep the sidebars at the edges of the screen. */
 :is(.bd-header__inner, .bd-container__inner).bd-page-width {
   max-width: none;
+}
+
+.bd-main .bd-content .bd-article-container {
+  margin-inline: auto;
 }
 
 /* Header */
