@@ -116,7 +116,8 @@ nav.bd-links ul ul {
   column-gap: 1rem;
 }
 
-.bd-header :is(.pst-navbar-icon, button.sidebar-toggle) {
+/* On small screens, some of these are in the dialog of the main menu. */
+:is(.bd-header, .sidebar-header-items) :is(.pst-navbar-icon, button.sidebar-toggle) {
   width: 2.5rem;
   height: 2.5rem;
   padding: 0;
@@ -125,25 +126,36 @@ nav.bd-links ul ul {
   font-size: 1.25rem;
 }
 
-.bd-header .pst-navbar-icon:hover {
+:is(.bd-header, .sidebar-header-items) .pst-navbar-icon:is(:hover, .show) {
   background-color: var(--pst-color-surface);
   color: var(--pst-color-text-base);
 }
 
-.bd-header .pst-navbar-icon::before,
-.bd-header .theme-switch-button::after {
+/* The background of the dialog is the same as the above. */
+.sidebar-header-items .pst-navbar-icon:is(:hover, .show) {
+  background-color: color-mix(in srgb, var(--pst-color-primary) 16%, transparent);
+}
+
+:is(.bd-header, .sidebar-header-items) .pst-navbar-icon::before,
+:is(.bd-header, .sidebar-header-items) .theme-switch-button::after {
   content: none;
 }
 
-.bd-header .pst-navbar-icon i {
+:is(.bd-header, .sidebar-header-items) .pst-navbar-icon i {
   font-size: inherit;
   line-height: 1;
   vertical-align: 0;
 }
 
+:is(.bd-header, .sidebar-header-items) .navbar-icon-links,
 .bd-header .navbar-header-items__end,
-.bd-header .navbar-icon-links {
+.bd-sidebar-primary .sidebar-header-items .sidebar-header-items__end {
   column-gap: 0.25rem;
+}
+
+/* Align the first icon, instead of its button, with the links above it. */
+.sidebar-header-items .sidebar-header-items__end {
+  margin-inline-start: -0.625rem;
 }
 
 .bd-header .search-button-field {
@@ -551,19 +563,46 @@ ul.bd-breadcrumbs li.breadcrumb-item:not(:last-child)::after {
   z-index: 1;
 }
 
-.wagtail-copy-page .dropdown-menu {
-  border-color: var(--pst-color-border);
-  background-color: var(--pst-color-on-background);
-  font-size: 0.875rem;
+/* Dropdown menus */
+:is(.wagtail-copy-page, .theme-switch-container) .dropdown-menu {
+  --bs-dropdown-bg: var(--pst-color-on-background);
+  --bs-dropdown-border-color: var(--pst-color-border);
+  --bs-dropdown-border-radius: 0.5rem;
+  --bs-dropdown-font-size: 0.875rem;
+  --bs-dropdown-item-border-radius: 0.25rem;
+  --bs-dropdown-item-padding-x: 0.65rem;
+  --bs-dropdown-link-color: var(--pst-color-text-base);
+  --bs-dropdown-link-hover-color: var(--pst-color-text-base);
+  --bs-dropdown-link-hover-bg: color-mix(in srgb, var(--pst-color-primary) 16%, transparent);
+  --bs-dropdown-link-active-color: var(--pst-color-text-base);
+  --bs-dropdown-link-active-bg: var(--pst-color-primary-bg);
+  --bs-dropdown-padding-x: 0.375rem;
+  --bs-dropdown-padding-y: 0.375rem;
+  box-shadow: 0 0.25rem 0.75rem var(--pst-color-shadow);
 }
 
-.wagtail-copy-page .dropdown-item {
-  color: var(--pst-color-text-base);
+:is(.wagtail-copy-page, .theme-switch-container) .dropdown-item {
   text-decoration: none;
 }
 
-.wagtail-copy-page .dropdown-item:is(:hover, :focus, :active) {
+.theme-switch-container .dropdown-item {
+  gap: 0.5rem;
+}
+
+.theme-switch-container .dropdown-item i {
+  width: 1rem;
+  margin: 0 !important;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.theme-switch-container .dropdown-item[aria-pressed='true'] {
   background-color: var(--pst-color-primary-bg);
+  color: var(--pst-color-primary);
+  font-weight: 600;
+}
+
+html[data-theme='dark'] .theme-switch-container .dropdown-item[aria-pressed='true'] {
   color: var(--pst-color-text-base);
 }
 

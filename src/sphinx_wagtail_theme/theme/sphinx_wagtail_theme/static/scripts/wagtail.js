@@ -213,3 +213,18 @@ const initCopyPage = (container) => {
 };
 
 document.querySelectorAll('.wagtail-copy-page').forEach(initCopyPage);
+
+/**
+ * Show which color mode is selected. The parent theme sets it on the root element.
+ */
+const modeButtons = document.querySelectorAll('.theme-change-button');
+const updateModeButtons = () => {
+  modeButtons.forEach((button) => {
+    const isSelected = button.dataset.mode === document.documentElement.dataset.mode;
+    button.setAttribute('aria-pressed', isSelected);
+  });
+};
+updateModeButtons();
+new MutationObserver(updateModeButtons).observe(document.documentElement, {
+  attributeFilter: ['data-mode'],
+});
