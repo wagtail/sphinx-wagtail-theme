@@ -609,9 +609,20 @@ html[data-theme='dark'] .theme-switch-container .dropdown-item[aria-pressed='tru
 /* Article */
 .admonition,
 div.admonition,
+div:is(.versionadded, .versionchanged, .versionremoved, .deprecated),
 .bd-article :is(nav.contents, aside.topic, div.topic) {
   border-radius: 0.375rem;
   box-shadow: 0 0 0 1px var(--pst-color-border) !important;
+}
+
+.admonition,
+div.admonition {
+  border: 0;
+  background-color: var(--pst-color-surface);
+}
+
+div:is(.versionadded, .versionchanged, .versionremoved, .deprecated) {
+  border: 0;
 }
 
 pre {
