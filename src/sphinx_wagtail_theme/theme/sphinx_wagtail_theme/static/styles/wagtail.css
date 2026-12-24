@@ -53,6 +53,17 @@ html[data-theme='dark'] {
   --pst-color-table-row-hover-bg: #4f3d91;
 }
 
+html {
+  scrollbar-color: color-mix(in srgb, var(--pst-color-primary) 65%, var(--pst-color-background))
+    transparent;
+}
+
+.bd-sidebar-primary,
+.bd-sidebar-secondary,
+nav.page-toc {
+  scrollbar-width: thin;
+}
+
 /* Avoid a layout shift between short and long pages. */
 html,
 .bd-sidebar-primary,
