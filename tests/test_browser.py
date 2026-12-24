@@ -221,6 +221,19 @@ def test_main_menu_hover_distinguishes_link_and_toggle(open_page):
     expect(toggle).not_to_have_css("background-color", transparent)
 
 
+def test_items_in_the_sidebar_are_aligned(open_page):
+    page = open_page()
+    menu = page.get_by_role("navigation", name="Main menu")
+    items = [
+        page.locator("#pst-collapse-sidebar-button"),
+        menu.locator(".wagtail-menu-filter .bd-search"),
+        menu.get_by_role("link", name="Usage", exact=True),
+    ]
+    boxes = [item.bounding_box() for item in items]
+    assert len({box["x"] for box in boxes}) == 1
+    assert len({box["x"] + box["width"] for box in boxes}) == 1
+
+
 def test_main_menu_shows_current_page(open_page):
     page = open_page(NESTED_PAGE)
     current = page.get_by_role("navigation", name="Main menu").locator(

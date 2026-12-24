@@ -168,6 +168,8 @@ nav.bd-links ul ul {
 @media (min-width: 960px) {
   .bd-sidebar-primary {
     --pst-sidebar-primary-width: clamp(16rem, 21vw, 19rem);
+    /* The scrollbar adds to this. */
+    padding-inline-end: 0.5rem;
   }
 
   /* Move closer to the button to collapse the sidebar. */
@@ -190,7 +192,6 @@ nav.bd-links [hidden] {
   /* The padding of the sidebar. */
   top: -1rem;
   z-index: 11;
-  margin-inline-end: 0.1875rem;
   padding-block: 0.5rem 0.75rem;
   background-color: var(--pst-color-surface);
 }
@@ -240,7 +241,13 @@ nav.bd-links [hidden] {
   text-decoration: underline;
 }
 
+/* The parent theme extends the menu into the padding of the sidebar. */
+nav.bd-links {
+  margin-inline-end: 0;
+}
+
 nav.bd-links li > a {
+  margin-inline-end: 0;
   color: var(--pst-color-text-base);
 }
 
