@@ -129,6 +129,9 @@ def test_sidebar_state_persists(open_page):
     assert_accessible(page)
     button.click()
     expect(menu).to_be_visible()
+    page.wait_for_function(
+        "localStorage.getItem('sphinx-wagtail:sidebar-collapsed') === 'false'"
+    )
     page.reload()
     expect(menu).to_be_visible()
 
