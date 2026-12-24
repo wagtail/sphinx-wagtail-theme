@@ -224,6 +224,30 @@ def test_main_menu_hover_distinguishes_link_and_toggle(open_page):
     expect(toggle).not_to_have_css("background-color", transparent)
 
 
+@pytest.mark.parametrize("usage", ["mouse", "keyboard"])
+def test_tabs_do_not_move_when_switching(open_page, usage):
+    page = open_page("examples/tabs-and-cards")
+    tabs = page.locator(".sd-tab-set")
+    labels = tabs.locator("> label")
+    contents = tabs.locator("> .sd-tab-content")
+
+    def positions():
+        return [
+            label.bounding_box()["y"] for label in labels.all()
+        ], tabs.bounding_box()
+
+    before = positions()
+    assert len(set(before[0])) == 1
+    if usage == "mouse":
+        labels.nth(1).click()
+    else:
+        tabs.locator("> input").first.focus()
+        page.keyboard.press("ArrowRight")
+    expect(contents.nth(1)).to_be_visible()
+    expect(contents.first).to_be_hidden()
+    assert positions() == before
+
+
 def test_items_in_the_sidebar_are_aligned(open_page):
     page = open_page()
     menu = page.get_by_role("navigation", name="Main menu")
