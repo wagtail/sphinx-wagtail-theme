@@ -169,6 +169,11 @@ nav.bd-links ul ul {
   .bd-sidebar-primary {
     --pst-sidebar-primary-width: clamp(16rem, 21vw, 19rem);
   }
+
+  /* Move closer to the button to collapse the sidebar. */
+  .wagtail-menu-filter {
+    margin-block-start: -0.5rem;
+  }
 }
 
 nav.bd-links [hidden] {
@@ -186,7 +191,7 @@ nav.bd-links [hidden] {
   top: -1rem;
   z-index: 11;
   margin-inline-end: 0.1875rem;
-  padding-block: 0.5rem;
+  padding-block: 0.5rem 0.75rem;
   background-color: var(--pst-color-surface);
 }
 
