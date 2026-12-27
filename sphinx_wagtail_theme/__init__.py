@@ -1,11 +1,72 @@
 """Sphinx Wagtail theme"""
 
 import os
+import re
 from importlib.metadata import version
 
 
 __version__ = version("sphinx-wagtail-theme")
 __version_full__ = __version__
+
+_IMG_TAG_RE = re.compile(
+    r"<!--.*?-->"
+    r"|<script\b[^>]*>.*?</script>"
+    r"|<style\b[^>]*>.*?</style>"
+    r"|<textarea\b[^>]*>.*?</textarea>"
+    r"|<title\b[^>]*>.*?</title>"
+    r"|<xmp\b[^>]*>.*?</xmp>"
+    r"|<img\b(?:\"[^\"]*\"|'[^']*'|[^\"'>])*>",
+    re.DOTALL | re.IGNORECASE,
+)
+_QUOTED_ATTR_RE = re.compile(r"\"[^\"]*\"|'[^']*'")
+_LOADING_ATTR_RE = re.compile(r"(?<=\s)loading\s*=", re.IGNORECASE)
+_DECODING_ATTR_RE = re.compile(r"(?<=\s)decoding\s*=", re.IGNORECASE)
+
+
+def _add_image_loading_attrs(html, loading="lazy", decoding="async"):
+    """Add default loading and decoding attributes to HTML img tags."""
+
+    def _replace(match):
+        tag = match.group(0)
+        if not tag.lower().startswith("<img"):
+            return tag
+        unquoted = _QUOTED_ATTR_RE.sub("", tag)
+        attrs = []
+        if loading and not _LOADING_ATTR_RE.search(unquoted):
+            attrs.append(f'loading="{loading}"')
+        if decoding and not _DECODING_ATTR_RE.search(unquoted):
+            attrs.append(f'decoding="{decoding}"')
+        if not attrs:
+            return tag
+        attr_str = " " + " ".join(attrs)
+        if tag.endswith("/>"):
+            return tag[:-2].rstrip() + attr_str + " />"
+        return tag[:-1].rstrip() + attr_str + ">"
+
+    return _IMG_TAG_RE.sub(_replace, html)
+
+
+def _configure_image_translator(app):
+    """Preserve explicit Docutils :loading: link and embed opt-outs on HTML images."""
+    if app.builder.format != "html":
+        return
+    base_cls = app.builder.get_translator_class()
+    if getattr(base_cls, "_wagtail_image_loading", False):
+        return
+
+    class _WagtailHTMLTranslator(base_cls):
+        _wagtail_image_loading = True
+
+        def visit_image(self, node):
+            start = len(self.body)
+            super().visit_image(node)
+            if node.get("loading") in ("link", "embed"):
+                for i in range(start, len(self.body)):
+                    self.body[i] = _add_image_loading_attrs(
+                        self.body[i], loading="eager", decoding=None
+                    )
+
+    app.set_translator(app.builder.name, _WagtailHTMLTranslator, override=True)
 
 
 def get_html_theme_path():
@@ -34,11 +95,14 @@ def update_context(app, pagename, templatename, context, doctree):
 
     """
     context["theme_version"] = __version__
+    if context.get("body"):
+        context["body"] = _add_image_loading_attrs(context["body"])
     return app.builder.env.metadata.get(pagename, {}).get("template")
 
 
 def setup(app):
     """Setup functionality called by Sphinx"""
+    app.connect("builder-inited", _configure_image_translator)
     app.connect("html-page-context", update_context)
     app.setup_extension("sphinx_copybutton")
     if hasattr(app, "add_html_theme"):
